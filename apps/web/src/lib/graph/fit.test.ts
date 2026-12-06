@@ -76,6 +76,26 @@ describe("default view (zoom floor)", () => {
     ).toEqual(["a", "b", "c"]);
   });
 
+  it("with no edges drawn yet, frames the most crowded screenful, not a lone module in a corner (P10 D1)", () => {
+    // "a-lone" sorts first and sits far away; ten modules cluster inside one screen at the floor
+    const ids = ["a-lone", ...Array.from({ length: 10 }, (_, i) => `m${i}`)];
+    const g = graph(ids, []);
+    const pos = new Map(
+      ids.map((id, i) => [id, i === 0 ? { x: 20000, y: 0 } : { x: i * 60, y: 0 }]),
+    );
+    const fit = defaultFit(g, pos, view, null);
+    expect(fit.minZoom).toBe(ZOOM_FLOOR);
+    expect(fit.nodes).toHaveLength(10);
+    expect(fit.nodes?.some((n) => n.id === "a-lone")).toBe(false);
+  });
+
+  it("is deterministic for the same input", () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `n${String(i).padStart(2, "0")}`);
+    const g = graph(ids, []);
+    const pos = new Map(ids.map((id, i) => [id, { x: (i % 6) * 700, y: Math.floor(i / 6) * 400 }]));
+    expect(defaultFit(g, pos, view, null)).toEqual(defaultFit(g, pos, view, null));
+  });
+
   it("the floor keeps the smallest card text (12 px) at 11 px", () => {
     expect(12 * ZOOM_FLOOR).toBeCloseTo(11, 5);
     expect(NODE_WIDTH).toBeGreaterThan(0);

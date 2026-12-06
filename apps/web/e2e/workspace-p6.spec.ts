@@ -85,3 +85,31 @@ test.describe("workspace phase 6", () => {
     await expectNoSeriousViolations(page);
   });
 });
+
+test.describe("default view of a large graph (P10 defect D1)", () => {
+  test.beforeEach(async ({ context }) => dismissTour(context));
+
+  test("the first screen shows a crowded part of the grouped overview, not one lone group", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/analyses/demo-synthetic-1000");
+    const canvas = page.getByRole("region", { name: "Dependency graph" });
+    await canvas.locator(".react-flow__node").first().waitFor({ timeout: 120_000 });
+    await waitForLayout(page);
+    await page.waitForTimeout(800); // let the initial fit settle
+    const box = (await canvas.boundingBox())!;
+    const inView = await canvas.locator(".react-flow__node").evaluateAll(
+      (els, b) =>
+        els.filter((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.left >= b.x && r.right <= b.x + b.width && r.top >= b.y && r.bottom <= b.y + b.height
+          );
+        }).length,
+      box,
+    );
+    // P10 measured 6 of 39 partly or wholly in view and a nearly empty canvas; require a screenful.
+    expect(inView).toBeGreaterThanOrEqual(12);
+  });
+});
