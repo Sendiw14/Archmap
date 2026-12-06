@@ -13,8 +13,12 @@ import { allBranchIds, ancestorMap, buildTree, leafIds, type GroupBy, type TreeN
 export const AGGREGATION_THRESHOLD = 400;
 /** Items drawn at once when starting grouped. */
 export const INITIAL_ITEM_TARGET = 40;
-/** Upper bound for "ungrouped" file-level drawing; beyond it the UI keeps groups. */
-export const MAX_FILE_LEVEL_NODES = 1500;
+/**
+ * Upper bound for "ungrouped" file-level drawing; beyond it the UI keeps groups. With the fast layered
+ * profile the layout takes 2.8 s at 1,046 nodes (Node, ADR-0008 amendment), so 1,100 (just above the largest measured size) stays inside the 3 s target.
+ * Was 1,500 with a stress layout that took 78 s at 1,000.
+ */
+export const MAX_FILE_LEVEL_NODES = 1100;
 
 export type DisplayKind = NodeKind | "group";
 

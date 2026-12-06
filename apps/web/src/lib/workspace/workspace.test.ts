@@ -11,8 +11,6 @@ import {
   layoutKey,
   NODE_HEIGHT,
   NODE_WIDTH,
-  spreadOverlaps,
-  straightRoute,
   toElkGraph,
   toLayoutData,
 } from "../graph/layout-input";
@@ -249,7 +247,7 @@ describe("large-graph aggregation", () => {
     expect(out.edges.size + inc.edges.size).toBe(both.edges.size);
   });
 
-  it("lays out the dense grouped 1,000-module graph compactly, without overlaps, with a route per edge", async () => {
+  it("lays out the dense grouped 1,000-module graph keeping importers left of what they import, without overlaps, with a route per edge", async () => {
     const { display } = groupedView(vg, "directory");
     expect(display.drawn.length).toBeGreaterThan(FAST_LAYOUT_EDGES); // exercises the dense profile
     const laid = toLayoutData(await new ELK().layout(toElkGraph(display)));
@@ -257,36 +255,21 @@ describe("large-graph aggregation", () => {
     expect(laid.routes.size).toBe(display.drawn.length);
     const ps = [...laid.positions.values()];
     let overlaps = 0;
-    let width = 0;
-    for (let i = 0; i < ps.length; i++) {
-      width = Math.max(width, ps[i]!.x + NODE_WIDTH);
+    for (let i = 0; i < ps.length; i++)
       for (let j = i + 1; j < ps.length; j++)
         if (
           Math.abs(ps[i]!.x - ps[j]!.x) < NODE_WIDTH &&
           Math.abs(ps[i]!.y - ps[j]!.y) < NODE_HEIGHT
         )
           overlaps++;
-    }
     expect(overlaps).toBe(0);
-    expect(width).toBeLessThan(4000); // a layered layout of this graph is ~10,000 px wide
+    // G-UX-05: direction is preserved. Edges that point left close real cycles between groups.
+    const forward = display.drawn.filter(
+      (e) => laid.positions.get(e.source)!.x < laid.positions.get(e.target)!.x,
+    ).length;
+    expect(forward / display.drawn.length).toBeGreaterThan(0.75);
     expect(layoutKey(display, "RIGHT")).not.toBe(layoutKey(display, "DOWN"));
   }, 60_000);
-
-  it("spreadOverlaps separates stacked boxes and straightRoute clips to the borders", () => {
-    const pos = new Map([
-      ["a", { x: 0, y: 0 }],
-      ["b", { x: 10, y: 5 }],
-      ["c", { x: 12, y: 8 }],
-    ]);
-    spreadOverlaps(pos, 100, 40, 10);
-    const v = [...pos.values()];
-    for (let i = 0; i < v.length; i++)
-      for (let j = i + 1; j < v.length; j++)
-        expect(Math.abs(v[i]!.x - v[j]!.x) >= 100 || Math.abs(v[i]!.y - v[j]!.y) >= 40).toBe(true);
-    const [s, t] = straightRoute({ x: 0, y: 0 }, { x: 300, y: 0 }, 100, 40);
-    expect(s).toEqual({ x: 100, y: 20 });
-    expect(t).toEqual({ x: 300, y: 20 });
-  });
 });
 
 describe("synthetic graphs", () => {

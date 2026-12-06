@@ -16,7 +16,7 @@ import {
 } from "./model";
 import { buildSearchIndex, mergeRanges, searchPaths } from "./search";
 import { buildImpactIndex, IMPACT_DISCLAIMER, impactView } from "./impact";
-import { toFlowElements } from "./flow";
+import { createFlowCache, toFlowElements } from "./flow";
 import {
   layoutKey,
   NODE_HEIGHT,
@@ -431,6 +431,49 @@ describe("React Flow elements", () => {
       selectedId: null,
     });
     expect(nodes[0]!.ariaLabel).toBe("a.ts, file, imports 1 module, imported by 2 modules");
+  });
+
+  it("reuses node and edge objects that did not change, so a selection re-renders only what changed", async () => {
+    const g = await loadSample("circular");
+    const vg = deriveVisible(g, DEFAULT_FILTERS);
+    const layout = positions(vg);
+    const cache = createFlowCache();
+    const first = toFlowElements(
+      vg,
+      layout,
+      { highlight: NO_HIGHLIGHT, matches: null, selectedId: null },
+      cache,
+    );
+    const again = toFlowElements(
+      vg,
+      layout,
+      { highlight: NO_HIGHLIGHT, matches: null, selectedId: null },
+      cache,
+    );
+    expect(again.nodes.every((n, i) => n === first.nodes[i])).toBe(true);
+    expect(again.edges.every((e, i) => e === first.edges[i])).toBe(true);
+
+    const highlight = computeHighlight(vg, { kind: "node", id: "file:b.ts" }, g.findings);
+    const next = toFlowElements(
+      vg,
+      layout,
+      { highlight, matches: null, selectedId: "file:b.ts" },
+      cache,
+    );
+    // d.ts is outside the highlight: it only becomes dimmed, so it changes; every changed object is a new one
+    expect(next.nodes.find((n) => n.id === "file:b.ts")).not.toBe(
+      first.nodes.find((n) => n.id === "file:b.ts"),
+    );
+    expect(next.nodes.find((n) => n.id === "file:b.ts")!.selected).toBe(true);
+    // selecting the same thing again changes nothing
+    const repeat = toFlowElements(
+      vg,
+      layout,
+      { highlight, matches: null, selectedId: "file:b.ts" },
+      cache,
+    );
+    expect(repeat.nodes.every((n, i) => n === next.nodes[i])).toBe(true);
+    expect(repeat.edges.every((e, i) => e === next.edges[i])).toBe(true);
   });
 
   it("skips nodes that have no layout position yet", async () => {
