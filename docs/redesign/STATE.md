@@ -5,25 +5,26 @@ Read this first in every session. Master prompt: `ARCHMAP Master Prompt Redesign
 
 ## Current phase
 
-**P0 to P4 complete (reports: [p3](phase-reports/p3.md), [p4](phase-reports/p4.md)). Gate G2 answered 2026-12-06: owner chose B (Ledger), ADR-0006 accepted with Amendment 1. P5 (foundation) is next.**
+**P0 to P5 complete (reports: [p3](phase-reports/p3.md), [p4](phase-reports/p4.md), [p5](phase-reports/p5.md)). Gate G2 answered 2026-12-06: owner chose B (Ledger), ADR-0006 accepted with Amendment 1. P6 (workspace build) is next, pending the owner's go.**
 
 ## What exists
 
-| Deliverable                                           | Path                                                                              | State                             |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------- |
-| Baseline, measurements, critique, drift list          | `docs/redesign/baseline.md`, `docs/redesign/evidence/baseline/`                   | done                              |
-| Behavior contract                                     | `docs/redesign/behavior-contract.md`                                              | done, needs P5 tests              |
-| Before-screenshots, 196 at seven widths               | `docs/redesign/before/` (390 and 1440 px committed)                               | done                              |
-| Capture and measurement tools                         | `docs/redesign/tools/capture.mjs`, `measure.mjs`                                  | done, reusable for after-evidence |
-| RDX register (RDX-001 to RDX-090)                     | `docs/requirements/traceability.md`, section "Redesign requirements"              | done                              |
-| Gap ledger                                            | `docs/redesign/gap-ledger.md`                                                     | done                              |
-| Spec and prompt section maps                          | `docs/redesign/spec-map.md`                                                       | done                              |
-| Creative brief, research (10 sources), concepts       | `docs/redesign/creative-brief.md`, `concepts.md`, `concepts/`                     | done                              |
-| Graph-view condition result                           | `docs/redesign/graph-view-condition.md`, `concepts/graph-*.mjs`                   | done, 1x only                     |
-| Direction, system, motion, surfaces, tokens           | `docs/design/direction.md`, `system.md`, `motion.md`, `surfaces.md`, `tokens.css` | proposed, not built               |
-| Quality contract                                      | `docs/redesign/quality-contract.md`                                               | draft, unset targets until P4     |
-| Spikes (renderer, animation, fonts, CSP) and evidence | `docs/redesign/spikes/`, `docs/redesign/evidence/p4/`, ADR-0007 to 0011           | done; rerunnable                  |
-| Contrast checker for proposed tokens                  | `docs/redesign/tools/contrast-check.mjs`                                          | 90 checks, 0 failing              |
+| Deliverable                                           | Path                                                                                           | State                             |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------- |
+| Baseline, measurements, critique, drift list          | `docs/redesign/baseline.md`, `docs/redesign/evidence/baseline/`                                | done                              |
+| Behavior contract                                     | `docs/redesign/behavior-contract.md`                                                           | done, needs P5 tests              |
+| Before-screenshots, 196 at seven widths               | `docs/redesign/before/` (390 and 1440 px committed)                                            | done                              |
+| Capture and measurement tools                         | `docs/redesign/tools/capture.mjs`, `measure.mjs`                                               | done, reusable for after-evidence |
+| RDX register (RDX-001 to RDX-090)                     | `docs/requirements/traceability.md`, section "Redesign requirements"                           | done                              |
+| Gap ledger                                            | `docs/redesign/gap-ledger.md`                                                                  | done                              |
+| Spec and prompt section maps                          | `docs/redesign/spec-map.md`                                                                    | done                              |
+| Creative brief, research (10 sources), concepts       | `docs/redesign/creative-brief.md`, `concepts.md`, `concepts/`                                  | done                              |
+| Graph-view condition result                           | `docs/redesign/graph-view-condition.md`, `concepts/graph-*.mjs`                                | done, 1x only                     |
+| Direction, system, motion, surfaces, tokens           | `docs/design/direction.md`, `system.md`, `motion.md`, `surfaces.md`, `tokens.css`              | tokens built in P5; rest proposed |
+| Tokens, fonts, primitives, gallery (P5)               | `apps/web/src/app/globals.css`, `components/ui/`, `components/gallery/`, `e2e/gallery.spec.ts` | built, tested                     |
+| Quality contract                                      | `docs/redesign/quality-contract.md`                                                            | draft, unset targets until P4     |
+| Spikes (renderer, animation, fonts, CSP) and evidence | `docs/redesign/spikes/`, `docs/redesign/evidence/p4/`, ADR-0007 to 0011                        | done; rerunnable                  |
+| Contrast checker for proposed tokens                  | `docs/redesign/tools/contrast-check.mjs`                                                       | 90 checks, 0 failing              |
 
 ## Decisions so far
 
@@ -34,10 +35,11 @@ TypeScript analyzer line stays on 6; no analytics; `packages/ui` only with a sec
 
 ## Verified and unverified
 
-Verified here (executed, 2026-12-06): format, lint, typecheck, 208 unit and golden tests, web production build, 104 E2E tests, 3 perf tests, lab metrics,
-per-route JavaScript size, 196 screenshots, `pnpm audit`, license list.
+Verified here (executed, 2026-12-06): format, lint, typecheck, 214 unit and golden tests (7 skipped need infrastructure), web production build, 343 E2E tests passing
+across Chromium, Firefox and WebKit (115 on Chromium including 11 gallery tests; 2 `fixme`, see G-XB-01 and G-XB-02), 3 perf tests, lab metrics (unchanged by the
+palette and font change), per-route JavaScript size, 196 screenshots (baseline), `pnpm audit` (baseline), license list (baseline), gallery absent from a normal build.
 
-Unverified: everything that needs Docker (integration tests, drills, web image), Firefox and WebKit E2E (not configured), real GitHub import, screen reader,
+Unverified: everything that needs Docker (integration tests, drills, web image), real GitHub import, screen reader,
 real devices, field data, graph timings above 5,000 nodes, the 1.0 s and 45 MB grouped-render figures in `docs/benchmarks/web.md` (assertions pass; timings not recorded).
 
 ## Open items and deviations from the prompt
@@ -68,5 +70,6 @@ node docs/redesign/tools/measure.mjs http://localhost:3000 docs/redesign/evidenc
 
 ## Next
 
-P5 (foundation): tokens into Tailwind `@theme`, `next/font` with Newsreader 500, primitives hardening and a11y parity tests, component gallery, Firefox and WebKit in the E2E config, extended contrast test, patch upgrades (elkjs 0.12.2, @xyflow/react 13.0.3) after the suite passes. Read the Next 16.5.0 notes first. Owner should confirm the quality contract and the ADR-0006 amendment before P5 builds on them.
+P6 (workspace build): cap file-level drawing near 200 nodes (ADR-0008), reduce selection re-render cost, judge the fast layered layout against G-UX-05, split `workspace.tsx` (G-DEBT-01), build the Ledger table and statement block, edges on demand above the aggregation threshold. Open before P6: the owner should confirm the quality contract and the ADR-0006 amendment (still unconfirmed), and decide whether `pnpm audit` and the `tar` upgrade (G-SEC-01) move earlier than P9.
+P5 deviations: Next 16.5.0 and Motion 15 release notes were not read and neither was upgraded; `next/font/google` fetches Newsreader at build time (the earlier permission covered only a scratch download); the absence check is not yet in CI (shared file).
 P2 caveats: prototypes are static HTML with system fonts, hand-placed cycle layouts, no interaction, no accessibility testing; graph legibility is unproven above 8 nodes for every concept; the cartographic seed was rejected on paper only.
