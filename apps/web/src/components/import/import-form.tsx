@@ -91,22 +91,7 @@ export function ImportForm() {
       aria-describedby="import-status"
       className="am-card p-5 sm:p-7"
     >
-      <div id="import-status" className="space-y-3 empty:hidden">
-        {serviceDown && (
-          <Callout tone="warning" title="The hosted analysis service is not reachable right now">
-            You can still use the <Link href="/demo">demo</Link> or analyze locally with the{" "}
-            <Link href="/docs/cli">CLI</Link>. Submitting here will probably fail until the service
-            is back.
-          </Callout>
-        )}
-        {health === "degraded" && (
-          <Callout title="The service reports degraded health">
-            Analyses may be slow or refused. The CLI is unaffected.
-          </Callout>
-        )}
-      </div>
-
-      <div className={serviceDown || health === "degraded" ? "mt-5" : ""}>
+      <div>
         <label htmlFor="repository" className="font-display text-[15px] font-semibold">
           GitHub repository
         </label>
@@ -234,13 +219,13 @@ export function ImportForm() {
                 {failure.copy.actionLabel}
               </button>
             )}
-            {failure.copy.action === "edit" && (
+            {(failure.copy.action === "edit" || failure.copy.action === "none") && (
               <button
                 type="button"
                 className="am-btn am-btn-sm am-btn-primary"
                 onClick={() => (failure.field === "ref" ? refInput : repoInput).current?.focus()}
               >
-                {failure.copy.actionLabel}
+                {failure.copy.action === "none" ? "Edit the repository" : failure.copy.actionLabel}
               </button>
             )}
             {code &&
@@ -277,6 +262,22 @@ export function ImportForm() {
             ? "Sending the request. You will be taken to the live status page."
             : "No account needed."}
         </p>
+      </div>
+
+      {/* Below the form, not above it: the health check resolves after first paint and must not push the fields down (P10 defect D4). */}
+      <div id="import-status" className="mt-5 space-y-3 empty:hidden">
+        {serviceDown && (
+          <Callout tone="warning" title="The hosted analysis service is not reachable right now">
+            You can still use the <Link href="/demo">demo</Link> or analyze locally with the{" "}
+            <Link href="/docs/cli">CLI</Link>. Submitting here will probably fail until the service
+            is back.
+          </Callout>
+        )}
+        {health === "degraded" && (
+          <Callout title="The service reports degraded health">
+            Analyses may be slow or refused. The CLI is unaffected.
+          </Callout>
+        )}
       </div>
     </form>
   );

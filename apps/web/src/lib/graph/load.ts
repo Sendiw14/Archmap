@@ -1,3 +1,4 @@
+import "../zod-config.ts";
 import { ArchmapGraph } from "@archmap/graph-schema";
 
 export type LoadResult = { ok: true; graph: ArchmapGraph } | { ok: false; error: string };

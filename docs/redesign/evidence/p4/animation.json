@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-06",
+  "method": "feature detection in each installed Playwright browser; 60 SVG groups, opacity 0 to 1, 28 ms stagger, 480 ms, frame deltas over 2.4 s",
+  "rows": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "supports": {
+        "scrollDrivenView": true,
+        "scrollDrivenScroll": true,
+        "animationRange": true,
+        "viewTransitionApi": true,
+        "crossDocumentViewTransition": true,
+        "startingStyle": true,
+        "waapi": true,
+        "intersectionObserver": true,
+        "scrollend": true,
+        "reducedMotionQuery": true
+      },
+      "heroOpacity60Elements": {
+        "frames": 145,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8
+      }
+    },
+    "chromiumCpu4x": {
+      "frames": 145,
+      "p50": 16.7,
+      "p95": 16.7,
+      "max": 16.8
+    },
+    "firefox": {
+      "version": "159.0",
+      "supports": {
+        "scrollDrivenView": true,
+        "scrollDrivenScroll": true,
+        "animationRange": true,
+        "viewTransitionApi": true,
+        "crossDocumentViewTransition": false,
+        "startingStyle": true,
+        "waapi": true,
+        "intersectionObserver": true,
+        "scrollend": true,
+        "reducedMotionQuery": true
+      },
+      "heroOpacity60Elements": {
+        "frames": 290,
+        "p50": 8.3,
+        "p95": 8.6,
+        "max": 9.2
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "supports": {
+        "scrollDrivenView": true,
+        "scrollDrivenScroll": true,
+        "animationRange": true,
+        "viewTransitionApi": true,
+        "crossDocumentViewTransition": true,
+        "startingStyle": true,
+        "waapi": true,
+        "intersectionObserver": true,
+        "scrollend": true,
+        "reducedMotionQuery": true
+      },
+      "heroOpacity60Elements": {
+        "frames": 141,
+        "p50": 17,
+        "p95": 18,
+        "max": 78
+      }
+    }
+  }
+}

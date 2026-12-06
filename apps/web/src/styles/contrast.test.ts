@@ -1,12 +1,32 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-/** Parses the real tokens from globals.css so the test cannot drift from the stylesheet. */
+/**
+ * Parses the real tokens from globals.css so the test cannot drift from the stylesheet.
+ * Semantic tokens reference primitives with var(--ref-*); resolve() follows those chains.
+ * Palette: ADR-0007 (supersedes spec 10.1). Rules: text >= 4.5:1, graphics and control boundaries >= 3:1,
+ * on every surface. --color-line is decorative only and is deliberately not asserted as a boundary.
+ */
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const designCss = readFileSync(
+  new URL("../../../../docs/design/tokens.css", import.meta.url),
+  "utf8",
+);
+
+const declarations = (source: string) =>
+  new Map([...source.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]));
+const props = declarations(css);
+
+const resolve = (name: string, depth = 0): string => {
+  const v = props.get(name);
+  if (v === undefined || depth > 6) throw new Error(`token --${name} not found`);
+  const ref = /^var\(--([a-z0-9-]+)\)$/.exec(v);
+  return ref ? resolve(ref[1]!, depth + 1) : v;
+};
 const token = (name: string): string => {
-  const m = new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`).exec(css);
-  if (!m) throw new Error(`token --color-${name} not found`);
-  return m[1]!;
+  const v = resolve(`color-${name}`);
+  if (!/^#[0-9a-fA-F]{6}$/.test(v)) throw new Error(`--color-${name} is not a six-digit hex: ${v}`);
+  return v;
 };
 
 const channel = (c: number) => {
@@ -25,57 +45,90 @@ export const contrast = (a: string, b: string) => {
 const SURFACES = ["bg", "surface", "elevated"];
 
 describe("design token contrast (WCAG 2.2)", () => {
-  it("spec 10.1 base palette is unchanged", () => {
-    expect(token("bg").toLowerCase()).toBe("#ffffff");
-    expect(token("surface").toLowerCase()).toBe("#f7f9fc");
-    expect(token("elevated").toLowerCase()).toBe("#f1f5fb");
-    expect(token("ink").toLowerCase()).toBe("#151b2b");
-    expect(token("muted").toLowerCase()).toBe("#526079");
-    expect(token("line").toLowerCase()).toBe("#e2e8f0");
-    expect(token("primary").toLowerCase()).toBe("#476cf0");
-    expect(token("accent").toLowerCase()).toBe("#8d85f6");
+  it("ADR-0007 palette is in place and the old spec 10.1 blue is gone", () => {
+    expect(token("bg").toLowerCase()).toBe("#fffdf8");
+    expect(token("surface").toLowerCase()).toBe("#f8f4ea");
+    expect(token("elevated").toLowerCase()).toBe("#efe9dc");
+    expect(token("ink").toLowerCase()).toBe("#1c1a17");
+    expect(token("muted").toLowerCase()).toBe("#5a5347");
+    expect(token("primary").toLowerCase()).toBe("#1f3f8f");
+    expect(token("line").toLowerCase()).toBe("#d9d3c7");
+    expect(token("line-strong").toLowerCase()).toBe("#7a7364");
+  });
+
+  it("primitives match the design source docs/design/tokens.css", () => {
+    const design = declarations(designCss);
+    for (const [name, value] of design)
+      if (name.startsWith("ref-") && /^#/.test(value))
+        expect(props.get(name)?.toLowerCase(), name).toBe(value.toLowerCase());
   });
 
   it.each([
     "ink",
     "muted",
-    "primary-strong",
-    "accent-strong",
+    "primary",
+    "primary-hover",
+    "accent",
     "danger",
     "warning",
     "success",
     "cycle",
+    "cycle-runtime",
+    "cycle-type",
+    "hotspot",
+    "node-unresolved",
   ])("text colour %s is >= 4.5:1 on every surface", (name) => {
     for (const s of SURFACES)
       expect(contrast(token(name), token(s)), `${name} on ${s}`).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("white text on the filled primary button is >= 4.5:1", () => {
-    expect(contrast("#ffffff", token("primary-strong"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("#ffffff", "#2b45b8")).toBeGreaterThanOrEqual(4.5); // hover colour
-    expect(contrast("#ffffff", token("ink"))).toBeGreaterThanOrEqual(4.5); // node tag
+  it("text on filled and tinted backgrounds is >= 4.5:1", () => {
+    const pairs: [string, string][] = [
+      ["on-primary", "primary"],
+      ["on-primary", "primary-hover"],
+      ["on-primary", "ink"], // node tag
+      ["ink", "primary-soft"],
+      ["primary", "primary-soft"],
+      ["ink", "accent-soft"],
+      ["muted", "accent-soft"],
+      ["accent", "accent-soft"],
+      ["danger", "danger-soft"],
+      ["warning", "warning-soft"],
+      ["success", "success-soft"],
+      ["ink", "warning-soft"],
+      ["ink", "match"],
+      ["muted", "match"],
+    ];
+    for (const [fg, bg] of pairs)
+      expect(contrast(token(fg), token(bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("text on soft tinted backgrounds is >= 4.5:1", () => {
-    expect(contrast(token("ink"), token("primary-soft"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token("ink"), token("accent-soft"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token("muted"), token("accent-soft"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token("danger"), token("danger-soft"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token("warning"), token("warning-soft"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token("success"), token("success-soft"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token("ink"), token("warning-soft"))).toBeGreaterThanOrEqual(4.5);
+  it("control boundaries, focus ring, edges, markers and graph kinds are >= 3:1 on every surface", () => {
+    for (const s of SURFACES)
+      for (const name of [
+        "control",
+        "line-strong",
+        "focus",
+        "edge",
+        "edge-active",
+        "edge-importer",
+        "edge-impact",
+        "cycle-runtime",
+        "cycle-type",
+        "hotspot",
+        "node-unresolved",
+        "primary",
+        "accent",
+        "danger",
+        "warning",
+        "success",
+      ])
+        expect(contrast(token(name), token(s)), `${name} on ${s}`).toBeGreaterThanOrEqual(3);
+    // a control boundary also has to be visible on a tinted selected state
+    expect(contrast(token("line-strong"), token("primary-soft"))).toBeGreaterThanOrEqual(3);
   });
 
-  it("control borders, focus ring, edges and highlights are >= 3:1 against the canvas", () => {
-    for (const s of SURFACES) {
-      expect(contrast(token("control"), token(s)), `control on ${s}`).toBeGreaterThanOrEqual(3);
-      expect(contrast(token("focus"), token(s)), `focus on ${s}`).toBeGreaterThanOrEqual(3);
-      expect(contrast(token("edge"), token(s)), `edge on ${s}`).toBeGreaterThanOrEqual(3);
-      expect(contrast(token("accent-strong"), token(s))).toBeGreaterThanOrEqual(3);
-      expect(contrast(token("cycle"), token(s))).toBeGreaterThanOrEqual(3);
-    }
-    // primary (#476CF0) is used for graphics only on the white/surface graph canvas
-    expect(contrast(token("primary"), token("bg"))).toBeGreaterThanOrEqual(3);
-    expect(contrast(token("primary"), token("surface"))).toBeGreaterThanOrEqual(3);
+  it("the decorative line colour is documented as decorative: it is below 3:1 by design", () => {
+    expect(contrast(token("line"), token("bg"))).toBeLessThan(3);
   });
 });

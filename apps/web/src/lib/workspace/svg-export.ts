@@ -34,20 +34,20 @@ function truncate(s: string, max: number): string {
 }
 
 const COLOR = {
-  ink: "#151b2b",
-  muted: "#526079",
-  line: "#6b7a92",
-  edge: "#7a88a1",
-  primary: "#476cf0",
-  primaryStrong: "#3452d1",
-  accentStrong: "#5a50d9",
-  cycle: "#b54708",
-  warning: "#8a4b08",
-  bg: "#ffffff",
-  surface: "#f7f9fc",
-  accentSoft: "#ece9fd",
-  elevated: "#f1f5fb",
-  warningSoft: "#fdf1dc",
+  ink: "#1c1a17",
+  muted: "#5a5347",
+  line: "#7a7364",
+  edge: "#7a7364",
+  primary: "#1f3f8f",
+  primaryStrong: "#1f3f8f",
+  accentStrong: "#5b3f9e",
+  cycle: "#a8281d",
+  warning: "#8a5a00",
+  bg: "#fffdf8",
+  surface: "#f8f4ea",
+  accentSoft: "#ece7f6",
+  elevated: "#efe9dc",
+  warningSoft: "#f6e8c8",
 } as const;
 
 const KIND_ACCENT: Record<DisplayKind, string> = {

@@ -1,0 +1,45 @@
+date: 2026-12-06T16:31:30Z  commit: 39216cc  base: 0eeedf8
+$ git diff --stat 0eeedf8 -- fixtures packages/analyzer packages/compiler-adapter packages/graph-schema packages/contracts apps/api apps/worker
+ packages/analyzer/src/coverage.test.ts | 33 +++++++++++++++++++++++++++++++++
+ packages/analyzer/src/index.ts         | 19 ++++++++++++++++++-
+ 2 files changed, 51 insertions(+), 1 deletion(-)
+
+$ reproducible byte-identical, every fixture, two runs
+same barrel 7356a3e1ee02
+same case-sensitive 7dd6f3c020e8
+same circular 7ab603f2d739
+same commonjs 677835f872ab
+same directory-index 824571f3e747
+same dynamic-import 5850f3dadad1
+same empty 6e9ae96a81d4
+same esm 0005bae7e461
+same malformed 2ebbd0f51da0
+same monorepo 9bfc774d176d
+same package-exports 8509b9979b38
+same path-alias feaec4ee2f14
+same project-references 46f218039dea
+same reexports b9bf9cf52194
+same self-loop a10917de14c9
+same type-cycle a2ceba7e65fd
+same type-only 8cccb10d785e
+same unresolved 98f3ccfa3997
+same unsupported-expressions d054fe07bf4e
+
+$ pnpm openapi; git diff --stat docs/api
+ docs/api/openapi.json | 232 +++++++++++++++++++++++++++++++++++++++++---------
+ 1 file changed, 193 insertions(+), 39 deletions(-)
+(empty above = in sync)
+
+$ pnpm demo:data; git diff --stat apps/web
+ M apps/web/src/demo-data/archmap.json
+ M apps/web/src/demo-data/circular.json
+ M apps/web/src/demo-data/type-cycle.json
+ M docs/api/openapi.json
+?? docs/redesign/evidence/p10/
+(empty above = demo data in sync)
+
+RESULT (after prettier formatting, which the generators do not apply):
+- docs/api/openapi.json: regenerated output equals the committed file. In sync.
+- apps/web/src/demo-data/circular.json and type-cycle.json: semantically equal to the regenerated data (only array line wrapping differs; these files are prettier-ignored).
+- apps/web/src/demo-data/archmap.json: DIFFERENT by design. The committed file is the analyzer's output for this repository at commit 509555b (26 nodes, 47 edges); regenerating from the current tree gives 87 nodes, 244 edges. Tests and the graph-view condition (26 nodes) depend on the pinned snapshot, so it must not be regenerated casually. Gap G-TEST-05 stays: the file is a labelled snapshot, not a drift bug.
+- Analyzer, adapter, schema, contracts, api and worker sources changed since base 0eeedf8 only in packages/analyzer/src/index.ts (ADR-0013, 19 lines) plus a new test. Fixtures unchanged.

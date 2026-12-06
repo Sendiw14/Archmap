@@ -58,8 +58,11 @@ export function ModuleList({
   }
 
   return (
-    <table className="w-full border-collapse text-left text-[13px]">
-      <caption className="sr-only">{caption}</caption>
+    <table className="w-full border-collapse text-left text-[13px]" aria-rowcount={rows.length + 1}>
+      <caption className="sr-only">
+        {caption}. {rows.length} {rows.length === 1 ? "module" : "modules"},{" "}
+        {Math.min(limit, rows.length)} shown.
+      </caption>
       <thead className="sticky top-0 z-10 bg-surface text-[12px] uppercase tracking-wide text-muted">
         <tr>
           <th scope="col" className="px-3 py-2 font-semibold">
@@ -77,11 +80,15 @@ export function ModuleList({
         </tr>
       </thead>
       <tbody ref={body} onKeyDown={onKeyDown}>
-        {rows.slice(0, limit).map((r) => {
+        {rows.slice(0, limit).map((r, index) => {
           const Icon = ICON[r.kind];
           const selected = r.id === selectedId;
           return (
-            <tr key={r.id} className={`border-t border-line ${selected ? "bg-primary-soft" : ""}`}>
+            <tr
+              key={r.id}
+              aria-rowindex={index + 2}
+              className={`border-t border-line ${selected ? "bg-primary-soft" : ""}`}
+            >
               <th scope="row" className="p-0 align-top font-normal">
                 <button
                   type="button"

@@ -1,0 +1,28 @@
+# Web image. Rewrites and security headers are fixed at BUILD time, so pass the build arguments.
+#   docker build -f infrastructure/Dockerfile.web \
+#     --build-arg ARCHMAP_API_URL=http://api:4000 --build-arg ARCHMAP_HTTPS_ONLY=1 -t archmap-web .
+FROM node:24.11.1-slim AS build
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
+RUN corepack enable
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages packages
+COPY apps/web apps/web
+COPY apps/api/package.json apps/api/package.json
+COPY apps/worker/package.json apps/worker/package.json
+COPY apps/cli/package.json apps/cli/package.json
+RUN pnpm install --frozen-lockfile --ignore-scripts --filter "@archmap/web..."
+ARG ARCHMAP_API_URL=http://api:4000
+ARG ARCHMAP_HTTPS_ONLY=0
+ENV ARCHMAP_API_URL=$ARCHMAP_API_URL ARCHMAP_HTTPS_ONLY=$ARCHMAP_HTTPS_ONLY
+RUN pnpm --filter @archmap/web build
+
+FROM node:24.11.1-slim
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PNPM_HOME=/pnpm PATH=/pnpm:$PATH
+WORKDIR /app
+COPY --from=build --chown=root:root /app /app
+USER node
+EXPOSE 3000
+WORKDIR /app/apps/web
+# Run next directly: `pnpm exec` makes corepack download pnpm into a home cache, which the read-only, non-root container cannot write.
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]

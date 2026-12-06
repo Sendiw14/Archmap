@@ -163,6 +163,10 @@ test.describe("hosted analysis states (API mocked)", () => {
     );
     await page.goto(`/analyses/${MOCK_ID}`);
     await page.getByRole("button", { name: "Cancel analysis" }).click();
+    await page
+      .getByRole("dialog", { name: "Cancel this analysis?" })
+      .getByRole("button", { name: "Cancel analysis" })
+      .click();
     await expect(page.getByText(/management session has ended/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Cancel analysis" })).toHaveCount(0);
   });

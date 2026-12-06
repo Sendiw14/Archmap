@@ -1,0 +1,28 @@
+date: 2026-12-06T16:31:11Z
+node: v24.11.1  pnpm: 9.15.9  os: Darwin 27.0.0 arm64  cpu: Apple M4
+commit: 39216cc  branch: redesign/v2
+
+$ pnpm format
+Checking formatting...
+All matched files use Prettier code style!
+$ pnpm lint
+> archmap-monorepo@ lint /Users/sendiwkithnada/Documents/Archmap
+> eslint .
+
+$ pnpm typecheck
+
+> @archmap/web@0.1.0 typecheck /Users/sendiwkithnada/Documents/Archmap/apps/web
+> tsc --noEmit
+
+typecheck exit=0
+$ pnpm audit --audit-level high
+No known vulnerabilities found
+$ pnpm test
+ RUN  v5.1.1 /Users/sendiwkithnada/Documents/Archmap
+
+
+ Test Files  20 passed | 1 skipped (21)
+      Tests  261 passed | 7 skipped (268)
+   Start at  22:01:19
+   Duration  3.85s (tests 71%, import 26%, transform 3%, worker 1%)
+

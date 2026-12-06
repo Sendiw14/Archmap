@@ -11,15 +11,19 @@ import {
 test.describe("axe: zero serious or critical violations (WCAG 2.2 A/AA rules)", () => {
   // entrance animations are tested elsewhere; axe must not sample a half-faded element
   test.use({ reducedMotion: "reduce" });
-  test.beforeEach(async ({ context, page }) => {
+  test.beforeEach(async ({ context }) => {
     await dismissTour(context);
-    await page.route("**/health/ready", (route) =>
-      route.fulfill({ status: 200, contentType: "application/json", body: '{"status":"ok"}' }),
-    );
   });
 
   for (const route of ALL_ROUTES) {
     test(`route ${route}`, async ({ page }) => {
+      // Only /import calls the health endpoint. Installing a request route on every page made
+      // Firefox's content process crash inside axe about 1 run in 12 (5 of 60 with the route,
+      // 0 of 60 without, same pages, one worker; P11 defect D6), so pages that do not need it get none.
+      if (route.startsWith("/import"))
+        await page.route("**/health/ready", (r) =>
+          r.fulfill({ status: 200, contentType: "application/json", body: '{"status":"ok"}' }),
+        );
       await page.goto(route);
       await waitForRoute(page, route);
       await page.waitForTimeout(400);
@@ -39,7 +43,7 @@ test.describe("axe: zero serious or critical violations (WCAG 2.2 A/AA rules)", 
     await expectNoSeriousViolations(page);
     await page.getByRole("tab", { name: /Cycles/ }).click();
     await expectNoSeriousViolations(page);
-    await page.getByRole("button", { name: "List" }).click();
+    await page.getByRole("radio", { name: "Ledger" }).click();
     await expectNoSeriousViolations(page);
     await page.getByRole("button", { name: "Walkthrough" }).click();
     await expectNoSeriousViolations(page);
@@ -72,7 +76,19 @@ test.describe("axe: zero serious or critical violations (WCAG 2.2 A/AA rules)", 
     await expectNoSeriousViolations(page);
   });
 
-  test("import page: validation errors, API errors and service warning", async ({ page }) => {
+  test("import page: validation errors, API errors and service warning", async ({
+    page,
+    browserName,
+  }) => {
+    // G-XB-02: in Playwright's Firefox the content process crashes when text is typed into the
+    // repository field after an axe analysis of /import. It does not crash without axe and axe finds
+    // no violations. Cause (app, axe-core or Firefox) is not yet known; see gap-ledger.
+    test.fixme(browserName === "firefox", "G-XB-02: Firefox page crash after axe on /import");
+    // The P11 isolation (D6) points at request interception (page.route) in Firefox as the trigger of
+    // this crash family, and this test cannot run without interception, so it stays skipped there.
+    await page.route("**/health/ready", (r) =>
+      r.fulfill({ status: 200, contentType: "application/json", body: '{"status":"ok"}' }),
+    );
     await page.route("**/v1/analyses", (route) =>
       route.fulfill({
         status: 429,

@@ -98,6 +98,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - run: docker build -f infrastructure/Dockerfile -t archmap-server:ci .
+      - run: docker build -f infrastructure/Dockerfile.web -t archmap-web:ci .
 
   e2e:
     name: e2e (playwright, axe, memory API)
@@ -114,6 +115,8 @@ jobs:
       # Playwright builds and starts the web app and the offline memory API itself.
       - run: pnpm --filter @archmap/web test:e2e
         env: { CI: "true" }
+      # The E2E run leaves a production build behind; compare its first-load script size with the budgets.
+      - run: pnpm --filter @archmap/web check:bundle
 
   cli-package:
     runs-on: ubuntu-latest

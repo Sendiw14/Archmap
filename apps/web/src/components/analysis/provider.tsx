@@ -7,10 +7,12 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
-import type { AnalysisSummary } from "@archmap/contracts";
+import { DEFAULT_LIMITS, type AnalysisSummary } from "@archmap/contracts";
+import { formatHours } from "../../lib/format";
 import type { ArchmapGraph } from "@archmap/graph-schema";
 import { api } from "../../lib/api/client";
 import { ApiClientError } from "../../lib/api/errors";
@@ -23,6 +25,7 @@ import {
   metaFromSummary,
   type AnalysisMeta,
 } from "../../lib/analysis-source";
+import { usePageVisible } from "../../hooks/use-page-visible";
 import { useToast } from "../ui/toast";
 
 export type AnalysisView =
@@ -107,11 +110,22 @@ export function AnalysisProvider({ id, children }: { id: string; children: React
     };
   }, [isDemo, demo, attempt]);
 
-  // ---- hosted: poll the summary while it is non-terminal
+  // ---- hosted: poll the summary while it is non-terminal; no requests while the tab is hidden,
+  // and the first one after it returns is immediate (G-REL-01)
+  const visible = usePageVisible();
+  const wasHidden = useRef(false);
   useEffect(() => {
     if (isDemo) return;
-    const delay = nextDelayMs(poll);
+    if (!visible) {
+      wasHidden.current = true;
+      return;
+    }
+    let delay = nextDelayMs(poll);
     if (delay === null) return;
+    if (wasHidden.current) {
+      wasHidden.current = false;
+      delay = 0;
+    }
     const ctrl = new AbortController();
     const timer = setTimeout(() => {
       api
@@ -130,7 +144,7 @@ export function AnalysisProvider({ id, children }: { id: string; children: React
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [id, isDemo, poll]);
+  }, [id, isDemo, poll, visible]);
 
   // ---- hosted: fetch the graph once a result exists. 409 not_ready keeps polling.
   const resultSummary = poll.phase === "result" ? poll.summary : null;
@@ -177,7 +191,7 @@ export function AnalysisProvider({ id, children }: { id: string; children: React
         forgetManage(id);
         setManage(false);
         notify(
-          `You cannot ${what} this analysis from this browser. The management session has ended.`,
+          `You cannot ${what} this analysis from this browser. The management session has ended, so it stays available until it is deleted automatically after ${formatHours(DEFAULT_LIMITS.retentionHours)}.`,
           "error",
         );
       } else if (error instanceof ApiClientError && error.code === "conflict") {

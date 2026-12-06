@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-06",
+  "method": "production build of apps/web; preload links read from .next/server/app/index.html, sizes from .next/static/media",
+  "preloaded": [
+    { "file": "07c7676b89ed2778-s.p.woff2", "bytes": 48432 },
+    { "file": "53897e768d329f66-s.p.woff2", "bytes": 40480 },
+    { "file": "b1ca3d0ddb4c844b-s.p.woff2", "bytes": 23748, "note": "Newsreader 500 latin, matches the P4 spike (23.7 KB)" }
+  ],
+  "preloadedTotalBytes": 112660,
+  "target": "<= 125,000 B (quality-contract.md section 5)",
+  "result": "within target"
+}

@@ -1,0 +1,16 @@
+## pnpm install --frozen-lockfile | start 2026-12-06T04:34:08Z
+Scope: all 11 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1s using pnpm v9.15.9
+
+   ╭───────────────────────────────────────────────────────────────────╮
+   │                                                                   │
+   │                Update available! 9.15.9 → 12.26.0.                │
+   │   Changelog: https://github.com/pnpm/pnpm/releases/tag/v12.26.0   │
+   │                 Run "pnpm self-update" to update.                 │
+   │                                                                   │
+   ╰───────────────────────────────────────────────────────────────────╯
+
+## exit 0 | duration 5s

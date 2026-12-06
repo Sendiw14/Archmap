@@ -14,7 +14,7 @@ Every edge points to the exact line that created it.
 
 [Quick start](#quick-start) · [Features](#features) · [CLI](#cli) · [Web app](#web-app) · [How it works](#how-it-works) · [Docs](#documentation)
 
-<img src="docs/design/screenshots/home-desktop.png" alt="ARCHMAP landing page: hero line and a real dependency graph of the ARCHMAP repository" width="900">
+<img src="docs/redesign/after/home-1440.jpg" alt="ARCHMAP landing page: hero line, a real import statement and a dependency graph of the ARCHMAP repository" width="900">
 
 </div>
 
@@ -109,6 +109,7 @@ archmap analyze [path] [options]
   -e, --exclude <glob...>        exclude repository-relative globs
       --max-files <n>            maximum source files (default 10000)
       --max-file-bytes <n>       skip larger files (default 2 MiB)
+      --timeout <seconds>        stop after this many seconds (default 600)
       --reproducible             omit the timestamp for byte-identical output
   -q, --quiet                    no progress output
 archmap doctor                   check the environment
@@ -153,6 +154,14 @@ docker compose -f infrastructure/docker-compose.yml up -d --build   # API on :41
 ARCHMAP_API_URL=http://localhost:4100 pnpm --filter @archmap/web build && pnpm --filter @archmap/web start
 ```
 
+Or run the web app as a container too (non-root, read-only filesystem), served at `http://localhost:3000`:
+
+```bash
+docker compose -f infrastructure/docker-compose.yml --profile web up -d --build
+```
+
+Open it as `localhost`, not `127.0.0.1`: the API only accepts state-changing requests from the origins in `WEB_ORIGINS` (default `http://localhost:3000`).
+
 ## How it works
 
 ```mermaid
@@ -195,12 +204,13 @@ Details: [threat model](docs/security/threat-model.md) · [SECURITY.md](SECURITY
 
 ## Quality
 
-| Check                                        | Result                                     |
-| -------------------------------------------- | ------------------------------------------ |
-| Unit, golden-fixture, API and pipeline tests | 208 passing                                |
-| End-to-end (Playwright) + axe accessibility  | 104 passing, 0 serious/critical violations |
-| Real Postgres, Redis and S3 integration      | 7 passing                                  |
-| CI                                           | Linux, macOS, Windows · Node 22 and 24     |
+| Check                                                    | Result                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------ |
+| Unit, golden-fixture, API and pipeline tests             | 267 passing, 7 skipped (need infrastructure)                       |
+| End-to-end (Playwright, Chromium, Firefox, WebKit) + axe | all passing, 0 serious/critical violations on 19 routes and states |
+| Real Postgres, Redis and S3 integration                  | 7 passing on 2026-12-06 (local Docker stack, fixtures source)      |
+| Web production image                                     | built and smoke-tested locally on 2026-12-07; not deployed         |
+| CI                                                       | Linux, macOS, Windows · Node 22 and 24                             |
 
 Benchmarks (Apple M4): 5,000-file synthetic repository in 0.5 s; `@aws-sdk/client-s3` (439 files, 4,570 imports) in 229 ms; search p95 34 ms on a 1,000-module graph. See [`docs/benchmarks`](docs/benchmarks).
 

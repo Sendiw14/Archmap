@@ -1,19 +1,25 @@
 "use client";
 
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect, useMemo, useState, type MutableRefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import {
   Controls,
   Panel,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
+  type FitViewOptions,
   type OnNodesChange,
 } from "@xyflow/react";
 import { AlertTriangle } from "lucide-react";
 import type { Finding } from "@archmap/graph-schema";
 import { computeHighlight, type Direction, type Focus } from "../../lib/graph/model";
-import { toFlowElements, type ModuleFlowNode } from "../../lib/graph/flow";
+import {
+  createFlowCache,
+  edgesOnDemand,
+  toFlowElements,
+  type ModuleFlowNode,
+} from "../../lib/graph/flow";
 import {
   FAST_LAYOUT_EDGES,
   layoutKey,
@@ -23,10 +29,13 @@ import {
 import { computeLayout, type LayoutResult } from "../../lib/graph/layout";
 import type { DisplayGraph } from "../../lib/workspace/aggregate";
 import { svgInputFrom, toSafeSvg } from "../../lib/workspace/svg-export";
+import { defaultFit } from "../../lib/graph/fit";
 import { useReducedMotion } from "../../hooks/use-media-query";
 import { ModuleNode } from "./module-node";
 import { RouteEdge } from "./route-edge";
 
+// The toolbar floats over the top of the canvas, so the default framing leaves room for it.
+const FIT_PADDING = { top: "72px", right: "12%", bottom: "12%", left: "12%" } as const;
 const nodeTypes = { module: ModuleNode };
 const edgeTypes = { route: RouteEdge };
 const ARIA = {
@@ -135,17 +144,22 @@ function Canvas({
   const selectedItem =
     focus?.kind === "node" && shown ? (shown.itemOf.get(focus.id) ?? null) : null;
 
-  const { nodes, edges } = useMemo(
-    () =>
-      shown && snap && highlight
-        ? toFlowElements(shown, snap.info, {
-            highlight,
-            matches: matchItems,
-            selectedId: selectedItem,
-          })
-        : { nodes: [], edges: [] },
-    [shown, snap, highlight, matchItems, selectedItem],
-  );
+  // One cache per layout: positions and routes are new objects whenever the layout changes.
+  const flowCache = useRef<{
+    info: LayoutResult;
+    cache: ReturnType<typeof createFlowCache>;
+  } | null>(null);
+  const { nodes, edges } = useMemo(() => {
+    if (!shown || !snap || !highlight) return { nodes: [], edges: [] };
+    if (flowCache.current?.info !== snap.info)
+      flowCache.current = { info: snap.info, cache: createFlowCache() };
+    return toFlowElements(
+      shown,
+      snap.info,
+      { highlight, matches: matchItems, selectedId: selectedItem },
+      flowCache.current.cache,
+    );
+  }, [shown, snap, highlight, matchItems, selectedItem]);
 
   useEffect(() => {
     if (!exportRef) return;
@@ -211,9 +225,23 @@ function Canvas({
   );
 
   const pending = snap !== null && snap.key !== key;
+  const wrapper = useRef<HTMLDivElement>(null);
+  const fitOptions = useMemo((): FitViewOptions => {
+    if (!snap) return { padding: FIT_PADDING, maxZoom: 1.1 };
+    const box = wrapper.current;
+    const fit = defaultFit(
+      snap.display,
+      snap.info.positions,
+      { width: box?.clientWidth || 1000, height: box?.clientHeight || 600 },
+      selectedItem,
+    );
+    return { padding: FIT_PADDING, maxZoom: 1.1, ...fit };
+    // the default view is decided when a layout lands or the view is reset, not on every selection
+  }, [snap, fitSeq]);
 
   return (
     <div
+      ref={wrapper}
       className="relative size-full"
       role="region"
       aria-label="Dependency graph"
@@ -224,7 +252,7 @@ function Canvas({
           // remount per layout or reset: React Flow then does its own initial fit
           key={`${snap.key}|${fitSeq}`}
           fitView
-          fitViewOptions={{ padding: "12%", maxZoom: 1.1 }}
+          fitViewOptions={fitOptions}
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
@@ -250,7 +278,10 @@ function Canvas({
             position="bottom-right"
             className="!m-2 rounded-md bg-bg/90 px-2 py-1 text-[11px] text-muted"
           >
-            ELK {snap.display.drawn.length > FAST_LAYOUT_EDGES ? "stress" : "layered"} layout,{" "}
+            {edgesOnDemand(snap.display.nodes.length, snap.display.drawn.length) && (
+              <>Edges are drawn for the selection; the list has every dependency. </>
+            )}
+            ELK layered{snap.display.drawn.length > FAST_LAYOUT_EDGES ? " (fast)" : ""} layout,{" "}
             {snap.info.engine === "worker" ? "Web Worker" : "main thread"},{" "}
             {Math.round(snap.info.ms)} ms
           </Panel>
@@ -275,7 +306,7 @@ function Canvas({
             <p className="flex items-center gap-2 font-semibold text-danger">
               <AlertTriangle size={18} aria-hidden="true" /> The graph layout failed
             </p>
-            <p className="mt-1">{error}. The list view shows the same data.</p>
+            <p className="mt-1">{error}. The ledger shows the same data.</p>
             <button
               type="button"
               className="am-btn am-btn-sm mt-3"

@@ -104,6 +104,21 @@ describe("safeExtract", () => {
     expect(fs.existsSync(path.join(dest, "link"))).toBe(false);
     expect(fs.existsSync(path.join(dest, "hard"))).toBe(false);
   });
+  it("does not write through a symlink that an earlier entry tried to plant (tar 8 advisories)", async () => {
+    const outside = tmp();
+    const dest = tmp();
+    await safeExtract(
+      tarGz([
+        { name: "top/evil", type: "2", link: outside },
+        { name: "top/evil/pwned.ts", body: Buffer.from("x") },
+      ]),
+      dest,
+      LIM,
+    );
+    expect(fs.readdirSync(outside)).toEqual([]);
+    // the symlink entry was skipped, so the later path is an ordinary directory inside the destination
+    expect(fs.lstatSync(path.join(dest, "evil")).isSymbolicLink()).toBe(false);
+  });
   it("skips oversized files without failing", async () => {
     const dest = tmp();
     const r = await safeExtract(

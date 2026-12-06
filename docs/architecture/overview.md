@@ -14,4 +14,4 @@ flowchart LR
 
 Pipeline: **scan** (root-confined walk, budgets) → **extract** (syntax-only parse per file) → **resolve** (virtual FS, nearest tsconfig) → **build graph** (sorted nodes/edges) → **algorithms** (SCC, findings) → **serialize** (JSON / Markdown).
 
-Planned (not built): `apps/web` (Next.js) consumes graph JSON; `apps/api` (Fastify) + `apps/worker` (BullMQ) run the same analyzer on public GitHub archives in an isolated container. The analyzer has no dependency on any of them.
+Built: `apps/web` (Next.js) consumes graph JSON and the hosted API; `apps/api` (Fastify) and `apps/worker` (BullMQ) run the same analyzer on public GitHub archives in an isolated child process and container. Deployment is not done (see `docs/status.md`). The analyzer has no dependency on any of them.

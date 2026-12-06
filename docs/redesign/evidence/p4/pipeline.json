@@ -1,0 +1,66 @@
+{
+  "node": "v24.11.1",
+  "method": "Node, single run per size, includes JIT warm-up, no rendering",
+  "rows": [
+    {
+      "files": 1000,
+      "nodes": 1046,
+      "edges": 3424,
+      "jsonMiB": 1.6,
+      "generateMs": 8,
+      "zodParseMs": 8,
+      "deriveVisibleMs": 3,
+      "groupMs": 2,
+      "drawnItems": 39,
+      "drawnEdges": 547,
+      "indexBuildMs": 0,
+      "searchMs": 0.17,
+      "heapMiB": 20
+    },
+    {
+      "files": 5000,
+      "nodes": 5046,
+      "edges": 17235,
+      "jsonMiB": 8.3,
+      "generateMs": 40,
+      "zodParseMs": 19,
+      "deriveVisibleMs": 11,
+      "groupMs": 11,
+      "drawnItems": 39,
+      "drawnEdges": 739,
+      "indexBuildMs": 0,
+      "searchMs": 0.36,
+      "heapMiB": 50
+    },
+    {
+      "files": 10000,
+      "nodes": 10046,
+      "edges": 34227,
+      "jsonMiB": 16.4,
+      "generateMs": 104,
+      "zodParseMs": 35,
+      "deriveVisibleMs": 21,
+      "groupMs": 36,
+      "drawnItems": 32,
+      "drawnEdges": 475,
+      "indexBuildMs": 1,
+      "searchMs": 0.65,
+      "heapMiB": 96
+    },
+    {
+      "files": 25000,
+      "nodes": 25046,
+      "edges": 86045,
+      "jsonMiB": 41.7,
+      "generateMs": 384,
+      "zodParseMs": 76,
+      "deriveVisibleMs": 54,
+      "groupMs": 38,
+      "drawnItems": 8,
+      "drawnEdges": 7,
+      "indexBuildMs": 3,
+      "searchMs": 0.68,
+      "heapMiB": 336
+    }
+  ]
+}

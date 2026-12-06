@@ -1,0 +1,55 @@
+{
+  "method": "sum of same-origin <script src> files referenced by the server HTML of each route, gzip level 6; excludes lazily loaded chunks (graph layout worker, route prefetch)",
+  "routes": {
+    "/": {
+      "scriptTagsInHtml": 10,
+      "decodedKiB": 692.8,
+      "gzipKiB": 217.3
+    },
+    "/demo": {
+      "scriptTagsInHtml": 12,
+      "decodedKiB": 1029.6,
+      "gzipKiB": 326.5
+    },
+    "/import": {
+      "scriptTagsInHtml": 10,
+      "decodedKiB": 707.3,
+      "gzipKiB": 216.8
+    },
+    "/analyses/demo-archmap": {
+      "scriptTagsInHtml": 14,
+      "decodedKiB": 1059.4,
+      "gzipKiB": 336.9
+    },
+    "/analyses/demo-archmap/insights": {
+      "scriptTagsInHtml": 12,
+      "decodedKiB": 757.3,
+      "gzipKiB": 232.6
+    },
+    "/analyses/demo-archmap/report": {
+      "scriptTagsInHtml": 13,
+      "decodedKiB": 773.5,
+      "gzipKiB": 239.4
+    },
+    "/analyses/demo-synthetic-1000": {
+      "scriptTagsInHtml": 14,
+      "decodedKiB": 1059.4,
+      "gzipKiB": 336.9
+    },
+    "/docs": {
+      "scriptTagsInHtml": 9,
+      "decodedKiB": 577.7,
+      "gzipKiB": 178.4
+    },
+    "/privacy": {
+      "scriptTagsInHtml": 8,
+      "decodedKiB": 576.4,
+      "gzipKiB": 177.8
+    },
+    "/security": {
+      "scriptTagsInHtml": 8,
+      "decodedKiB": 576.4,
+      "gzipKiB": 177.8
+    }
+  }
+}

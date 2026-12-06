@@ -1,0 +1,16 @@
+{
+  "unit": "KiB gzip, first-load scripts",
+  "budgets": {
+    "/demo": 345,
+    "/docs": 188,
+    "/docs/analysis-coverage": 188,
+    "/docs/architecture": 189,
+    "/docs/cli": 189,
+    "/docs/getting-started": 189,
+    "/docs/troubleshooting": 188,
+    "/import": 229,
+    "/": 203,
+    "/privacy": 188,
+    "/security": 188
+  }
+}

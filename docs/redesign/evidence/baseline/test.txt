@@ -1,0 +1,15 @@
+## pnpm test | start 2026-12-06T04:34:20Z
+
+> archmap-monorepo@ test /Users/sendiwkithnada/Documents/Archmap
+> vitest run
+
+
+ RUN  v5.1.1 /Users/sendiwkithnada/Documents/Archmap
+
+
+ Test Files  15 passed | 1 skipped (16)
+      Tests  208 passed | 7 skipped (215)
+   Start at  10:04:20
+   Duration  2.84s (tests 68%, import 20%, transform 11%)
+
+## exit 0 | duration 3s

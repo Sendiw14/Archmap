@@ -9,6 +9,7 @@ import {
   inspectNode,
   mostImportedFile,
   type CycleItem,
+  type EvidenceRow,
   type NodeInspection,
 } from "../graph/model";
 import { buildPreview, type PreviewData } from "./preview";
@@ -42,6 +43,8 @@ export interface LandingData {
   impacts: Record<string, ImpactView>;
   cycles: CycleItem[];
   featured: string | null;
+  /** One real import statement from the featured file, shown beside the hero. */
+  heroStatement: EvidenceRow | null;
   facts: {
     files: number;
     imports: number;
@@ -76,6 +79,7 @@ export async function getLandingData(): Promise<LandingData> {
     impacts[n.id] = impactView(index, vg, n.id);
   }
 
+  const featured = mostImportedFile(vg);
   const cyc = circ.findings.find((f) => f.category === "runtime-cycle")!;
   const edgeById = new Map(circ.edges.map((e) => [e.id, e]));
   const story = {
@@ -101,6 +105,17 @@ export async function getLandingData(): Promise<LandingData> {
     }),
   };
 
+  // The featured file is the most imported one and may import nothing, so take the statement from the
+  // file with the most runtime imports instead; still real analyzer output.
+  const runtimeRows = (id: string) =>
+    (inspections[id]?.outgoing ?? []).flatMap((g) =>
+      g.evidence.filter((r) => r.dependencyClass === "runtime" && r.targetPath),
+    );
+  const richest = Object.keys(inspections)
+    .map((id) => ({ id, rows: runtimeRows(id) }))
+    .sort((a, b) => b.rows.length - a.rows.length || a.id.localeCompare(b.id))[0];
+  const heroStatement = richest?.rows[0] ?? null;
+
   return {
     heroFiles,
     heroPackages,
@@ -109,7 +124,8 @@ export async function getLandingData(): Promise<LandingData> {
     inspections,
     impacts,
     cycles: cycleItems(arch),
-    featured: mostImportedFile(vg),
+    featured,
+    heroStatement,
     facts: {
       files: arch.nodes.filter((n) => n.kind === "file").length,
       imports: arch.edges.length,

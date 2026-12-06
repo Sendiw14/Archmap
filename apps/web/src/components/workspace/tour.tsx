@@ -31,8 +31,8 @@ const STEPS: Step[] = [
     title: "Use the list, or bring your own repo",
     body: (
       <>
-        The List view is a table of the same modules and relationships, fully keyboard operable. To
-        analyze your own repository, run the CLI locally; see{" "}
+        The Ledger view is a table of the same modules and relationships, fully keyboard operable.
+        To analyze your own repository, run the CLI locally; see{" "}
         <Link
           href="/docs/cli"
           className="font-medium text-primary-strong underline underline-offset-2"
@@ -42,7 +42,7 @@ const STEPS: Step[] = [
         .
       </>
     ),
-    action: { label: "Switch to list view", run: "show-list" },
+    action: { label: "Switch to the ledger", run: "show-list" },
   },
 ];
 

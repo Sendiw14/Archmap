@@ -1,0 +1,143 @@
+/*
+ * ARCHMAP design tokens (Ledger direction, ADR-0006). PROPOSED in Phase 3, not yet wired into apps/web.
+ * Phase 5 moves this into apps/web/src/app/globals.css through Tailwind 4 @theme and extends contrast.test.ts.
+ * Three layers: primitive (raw values) -> semantic (role) -> component (per component, in system.md).
+ * Every colour is a six-digit hex so the contrast checker (docs/redesign/tools/contrast-check.mjs) can read it.
+ * Hex values here are provisional until the contrast checker passes and ADR-0007 (palette and fonts) is accepted.
+ */
+@theme {
+  /* ---- Layer 1: primitives (never used directly in components) ---- */
+  --ref-paper-0: #fffdf8;
+  --ref-paper-1: #f8f4ea;
+  --ref-paper-2: #efe9dc;
+  --ref-paper-line: #d9d3c7; /* decorative separators only, 1.5:1, never a control boundary */
+  --ref-stone-500: #7a7364; /* control boundary, 3:1 or better on every paper */
+  --ref-stone-700: #5a5347;
+  --ref-ink-900: #1c1a17;
+  --ref-blue-700: #1f3f8f;
+  --ref-blue-100: #e4eaf7;
+  --ref-red-700: #a8281d;
+  --ref-red-100: #f8e3df;
+  --ref-amber-700: #8a5a00;
+  --ref-amber-100: #f6e8c8;
+  --ref-teal-700: #2a6a6e;
+  --ref-teal-100: #dcecec;
+  --ref-violet-700: #5b3f9e;
+  --ref-green-700: #256a3f;
+  --ref-green-100: #dcefe2;
+  --ref-yellow-200: #ffe9a8; /* search-match fill, ink text on it */
+
+  /* ---- Layer 2: semantic tokens (components use only these) ---- */
+  /* surfaces */
+  --color-bg: var(--ref-paper-0);
+  --color-surface: var(--ref-paper-1);
+  --color-elevated: var(--ref-paper-2);
+  /* ink */
+  --color-ink: var(--ref-ink-900);
+  --color-muted: var(--ref-stone-700);
+  /* lines */
+  --color-line: var(--ref-paper-line);
+  --color-line-strong: var(--ref-stone-500);
+  /* action, selection, focus */
+  --color-accent: var(--ref-blue-700);
+  --color-accent-soft: var(--ref-blue-100);
+  --color-on-accent: #ffffff;
+  --color-focus: var(--ref-blue-700);
+  --color-selection: var(--ref-blue-700);
+  --color-match: var(--ref-yellow-200);
+  /* status (always paired with a text tag) */
+  --color-danger: var(--ref-red-700);
+  --color-danger-soft: var(--ref-red-100);
+  --color-warning: var(--ref-amber-700);
+  --color-warning-soft: var(--ref-amber-100);
+  --color-success: var(--ref-green-700);
+  --color-success-soft: var(--ref-green-100);
+
+  /* graph: node kinds are told apart by shape and stroke first, colour second */
+  --color-node-file: var(--ref-ink-900);
+  --color-node-package: var(--ref-ink-900);
+  --color-node-external: var(--ref-stone-700);
+  --color-node-builtin: var(--ref-stone-700);
+  --color-node-unresolved: var(--ref-amber-700);
+  --color-node-group: var(--ref-ink-900);
+  /* graph: edge kinds are told apart by stroke pattern and end marker first */
+  --color-edge: var(--ref-stone-500);
+  --color-edge-active: var(--ref-ink-900);
+  --color-edge-importer: var(--ref-blue-700); /* edges that point at the selection */
+  --color-edge-imported: var(--ref-ink-900); /* edges the selection points at */
+  --color-edge-impact: var(--ref-violet-700);
+  /* graph: cycle severity and markers */
+  --color-cycle-runtime: var(--ref-red-700);
+  --color-cycle-type: var(--ref-teal-700);
+  --color-hotspot: var(--ref-violet-700);
+
+  /* ---- type: three families, tabular numerals for counts ---- */
+  --font-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-ui: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), "SF Mono", Menlo, monospace;
+  /* fluid display scale, 360 px to 1440 px; interface scale is fixed so the workspace never reflows type */
+  --text-display: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  --text-title: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem);
+  --text-heading: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-body: 1rem;
+  --text-ui: 0.875rem; /* 14 px */
+  --text-label: 0.8125rem; /* 13 px: graph and ledger label, minimum rendered 11 px at the zoom floor */
+  --text-caption: 0.75rem; /* 12 px: smallest allowed text anywhere */
+  --leading-tight: 1.15;
+  --leading-body: 1.55;
+  --measure: 68ch;
+
+  /* ---- spacing: 4 px base, 4 and 8 rhythm ---- */
+  --spacing: 0.25rem;
+  /* ---- container widths ---- */
+  --container-prose: 44rem;
+  --container-page: 72rem;
+  --container-wide: 90rem;
+  /* ---- breakpoints: aligned with the test widths 360, 390, 430, 768, 1024, 1440, 1920 ---- */
+  --breakpoint-xs: 22.5rem; /* 360 */
+  --breakpoint-sm: 26.875rem; /* 430 */
+  --breakpoint-md: 48rem; /* 768 */
+  --breakpoint-lg: 64rem; /* 1024 */
+  --breakpoint-xl: 90rem; /* 1440 */
+  --breakpoint-2xl: 120rem; /* 1920 */
+  /* ---- radius: ledger is square-edged; round only overlays and tags ---- */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  /* ---- borders and elevation: borders first, shadow only on things that float ---- */
+  --border-hair: 1px;
+  --border-rule: 2px;
+  --shadow-float: 0 4px 16px rgb(28 26 23 / 0.12), 0 1px 3px rgb(28 26 23 / 0.1);
+  --shadow-modal: 0 16px 48px rgb(28 26 23 / 0.2), 0 2px 6px rgb(28 26 23 / 0.12);
+
+  /* ---- z-index map ---- */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-panel: 20;
+  --z-canvas-controls: 30;
+  --z-dropdown: 40;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+
+  /* ---- density: comfortable by default, compact for the workspace panels ---- */
+  --control-h: 2.5rem; /* 40 px */
+  --row-h: 2.5rem;
+  --control-h-compact: 2rem; /* 32 px, never below 24 px by WCAG 2.2 target size */
+  --row-h-compact: 1.75rem; /* 28 px */
+  --touch-primary: 2.75rem; /* 44 px for primary mobile controls */
+  --touch-min: 1.5rem; /* 24 px floor for every pointer target */
+
+  /* ---- motion: durations from the spec, adjusted in motion.md after testing ---- */
+  --duration-press: 120ms;
+  --duration-select: 140ms;
+  --duration-edge: 200ms;
+  --duration-panel: 220ms;
+  --duration-reveal: 450ms;
+  --duration-hero: 720ms;
+  --duration-layout: 420ms;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+}

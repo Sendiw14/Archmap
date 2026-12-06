@@ -93,7 +93,7 @@ for (const [vpName, viewport] of VIEWPORTS) {
     test("state: list view", async ({ page }) => {
       await page.goto("/analyses/demo-archmap");
       await settle(page, "/analyses/demo-archmap");
-      await page.getByRole("button", { name: "List" }).click();
+      await page.getByRole("radio", { name: "Ledger" }).click();
       await page.waitForTimeout(400);
       await page.screenshot({ path: path.join(OUT, `state-list-view-${vpName}.png`) });
     });

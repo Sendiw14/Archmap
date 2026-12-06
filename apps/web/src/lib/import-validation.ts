@@ -1,3 +1,4 @@
+import "./zod-config.ts";
 import { CreateAnalysisRequest, parseRepositoryInput, type RepositoryId } from "@archmap/contracts";
 
 export interface ImportFormValues {

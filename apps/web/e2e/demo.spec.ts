@@ -18,7 +18,10 @@ test.describe("demo exploration", () => {
   });
 
   test("selecting a module shows evidence with file:line:column and impact", async ({ page }) => {
-    await graphNodes(page).filter({ hasText: "index.ts" }).first().click();
+    // keyboard path: a node can sit under the zoom controls at some viewports, and Enter selects it
+    const node = graphNodes(page).filter({ hasText: "index.ts" }).first();
+    await node.focus();
+    await page.keyboard.press("Enter");
     const inspector = page.getByRole("complementary", { name: "Inspector" });
     await expect(inspector.getByRole("heading", { name: /^Imports \(/ })).toBeVisible();
     await expect(inspector.getByText(/\.ts:\d+:\d+/).first()).toBeVisible();
@@ -99,7 +102,7 @@ test.describe("demo exploration", () => {
   });
 
   test("list view is fully keyboard operable", async ({ page }) => {
-    await page.getByRole("button", { name: "List" }).click();
+    await page.getByRole("radio", { name: "Ledger" }).click();
     const rows = page.locator("button[data-row]");
     await expect(rows.first()).toBeVisible();
     await rows.first().focus();

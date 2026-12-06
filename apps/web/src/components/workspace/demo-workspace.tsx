@@ -5,6 +5,7 @@ import { AlertTriangle, Loader2 } from "lucide-react";
 import type { ArchmapGraph } from "@archmap/graph-schema";
 import { loadDemoGraph, metaFromDemo } from "../../lib/analysis-source";
 import { DEFAULT_SAMPLE_ID, SAMPLES } from "../../lib/graph/samples";
+import { DemoBanner } from "./demo-banner";
 import { Workspace } from "./workspace";
 
 type LoadState =
@@ -54,46 +55,50 @@ export function DemoWorkspace() {
           demo={{ samples: SAMPLES, sampleId, onSampleChange: changeSample }}
         />
       ) : (
-        <div className="grid min-h-[60dvh] place-items-center p-6">
-          {load.status === "loading" ? (
-            <p role="status" className="flex items-center gap-2 text-sm text-muted">
-              <Loader2
-                size={18}
-                aria-hidden="true"
-                className="animate-spin motion-reduce:animate-none"
-              />
-              Loading {sample.label}&hellip;
-            </p>
-          ) : (
-            <div
-              role="alert"
-              className="max-w-md rounded-xl border border-danger bg-danger-soft p-4 text-sm"
-            >
-              <p className="flex items-center gap-2 font-semibold text-danger">
-                <AlertTriangle size={18} aria-hidden="true" /> This sample could not be loaded
+        <>
+          {/* Same banner as the ready state, from static sample metadata, so the first paint carries it. */}
+          <DemoBanner sample={sample} basePath={`/analyses/demo-${sample.id}`} />
+          <div className="grid min-h-[60dvh] place-items-center p-6">
+            {load.status === "loading" ? (
+              <p role="status" className="flex items-center gap-2 text-sm text-muted">
+                <Loader2
+                  size={18}
+                  aria-hidden="true"
+                  className="animate-spin motion-reduce:animate-none"
+                />
+                Loading {sample.label}&hellip;
               </p>
-              <p className="mt-1">{load.message}</p>
-              <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  className="am-btn am-btn-sm"
-                  onClick={() => setAttempt((a) => a + 1)}
-                >
-                  Try again
-                </button>
-                {sampleId !== DEFAULT_SAMPLE_ID && (
+            ) : (
+              <div
+                role="alert"
+                className="max-w-md rounded-xl border border-danger bg-danger-soft p-4 text-sm"
+              >
+                <p className="flex items-center gap-2 font-semibold text-danger">
+                  <AlertTriangle size={18} aria-hidden="true" /> This sample could not be loaded
+                </p>
+                <p className="mt-1">{load.message}</p>
+                <div className="mt-3 flex gap-2">
                   <button
                     type="button"
                     className="am-btn am-btn-sm"
-                    onClick={() => changeSample(DEFAULT_SAMPLE_ID)}
+                    onClick={() => setAttempt((a) => a + 1)}
                   >
-                    Open the default sample
+                    Try again
                   </button>
-                )}
+                  {sampleId !== DEFAULT_SAMPLE_ID && (
+                    <button
+                      type="button"
+                      className="am-btn am-btn-sm"
+                      onClick={() => changeSample(DEFAULT_SAMPLE_ID)}
+                    >
+                      Open the default sample
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        </>
       )}
     </div>
   );

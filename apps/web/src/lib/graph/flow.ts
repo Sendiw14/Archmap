@@ -2,6 +2,7 @@ import type { Edge, MarkerType, Node } from "@xyflow/react";
 import type { DisplayNode } from "../workspace/aggregate";
 import type { DrawnEdge, Highlight, NodeRole } from "./model";
 import { NODE_HEIGHT, NODE_WIDTH, type LayoutData } from "./layout-input";
+import { AGGREGATION_THRESHOLD } from "../workspace/aggregate";
 
 /** Graph -> React Flow elements. Pure: all styling decisions are data, rendered in CSS. */
 
@@ -14,6 +15,17 @@ export interface ModuleNodeData extends Record<string, unknown> {
   fanOut: number;
 }
 export type ModuleFlowNode = Node<ModuleNodeData, "module">;
+
+/**
+ * Previous result for one layout. Passing it back lets toFlowElements return the same object for every
+ * node and edge whose visible state did not change, so selecting one module re-renders only the modules
+ * whose role changed instead of all of them. A cache belongs to one layout: make a new one when it changes.
+ */
+export interface FlowCache {
+  nodes: Map<string, ModuleFlowNode>;
+  edges: Map<string, Edge>;
+}
+export const createFlowCache = (): FlowCache => ({ nodes: new Map(), edges: new Map() });
 
 export interface FlowOptions {
   highlight: Highlight;
@@ -65,6 +77,15 @@ export function nodeAriaLabel(d: ModuleNodeData, selected: boolean): string {
 
 const DENSE_EDGES = 150;
 
+/**
+ * Above the aggregation threshold the drawing is orientation only: edges are drawn for the selection,
+ * the highlight and search matches, not all at once (ADR-0006 Amendment 1). The same holds for a dense
+ * overview (more than DENSE_EDGES drawn edges), where all of them at once are an unreadable fan.
+ * Every edge still has a row with its evidence in the ledger and the inspector: nothing is lost, only not drawn.
+ */
+export const edgesOnDemand = (drawnNodes: number, drawnEdges: number) =>
+  drawnNodes > AGGREGATION_THRESHOLD || drawnEdges > DENSE_EDGES;
+
 const EDGE_COLOR = {
   base: "var(--color-edge)",
   outgoing: "var(--color-primary)",
@@ -76,6 +97,7 @@ export function toFlowElements(
   vg: { nodes: DisplayNode[]; drawn: DrawnEdge[] },
   { positions, routes }: LayoutData,
   { highlight, matches, selectedId }: FlowOptions,
+  cache?: FlowCache,
 ): { nodes: ModuleFlowNode[]; edges: Edge[] } {
   const fanIn = new Map<string, number>();
   const fanOut = new Map<string, number>();
@@ -100,7 +122,24 @@ export function toFlowElements(
       fanOut: fanOut.get(n.id) ?? 0,
     };
     const selected = n.id === selectedId;
-    nodes.push({
+    const before = cache?.nodes.get(n.id);
+    const bd = before?.data;
+    if (
+      before &&
+      bd &&
+      before.position === pos &&
+      before.selected === selected &&
+      bd.node === n &&
+      bd.role === role &&
+      bd.match === match &&
+      bd.dim === dim &&
+      bd.fanIn === data.fanIn &&
+      bd.fanOut === data.fanOut
+    ) {
+      nodes.push(before);
+      continue;
+    }
+    const flowNode: ModuleFlowNode = {
       id: n.id,
       type: "module",
       position: pos,
@@ -110,22 +149,31 @@ export function toFlowElements(
       selected,
       ariaLabel: nodeAriaLabel(data, selected),
       data,
-    });
+    };
+    cache?.nodes.set(n.id, flowNode);
+    nodes.push(flowNode);
   }
 
-  // Dense graphs: thin, translucent base edges keep the nodes legible; highlighted edges stay solid.
-  const dense = vg.drawn.length > DENSE_EDGES;
+  const onDemand = edgesOnDemand(vg.nodes.length, vg.drawn.length);
   const edges: Edge[] = [];
   for (const e of vg.drawn) {
     if (!positions.has(e.source) || !positions.has(e.target)) continue;
     const role = highlight.edges.get(e.id) ?? null;
+    if (onDemand && !role && !(matches?.has(e.source) && matches.has(e.target))) continue;
     const dim = highlight.active
       ? role === null
       : matches !== null
         ? !(matches.has(e.source) && matches.has(e.target))
         : false;
+    const points = routes.get(e.id) ?? null;
+    const before = cache?.edges.get(e.id);
+    const bd = before?.data as { role: unknown; dim: unknown; points: unknown } | undefined;
+    if (before && bd && bd.role === role && bd.dim === dim && bd.points === points) {
+      edges.push(before);
+      continue;
+    }
     const color = role ? EDGE_COLOR[role] : EDGE_COLOR.base;
-    edges.push({
+    const flowEdge: Edge = {
       id: e.id,
       source: e.source,
       target: e.target,
@@ -136,12 +184,14 @@ export function toFlowElements(
       markerEnd: { type: "arrowclosed" as MarkerType, color, width: 16, height: 16 },
       style: {
         stroke: color,
-        strokeWidth: role ? 2.5 : dense ? 1 : 1.5,
+        strokeWidth: role ? 2.5 : 1.5,
         strokeDasharray: e.dependencyClass === "type-only" ? "7 5" : undefined,
-        opacity: dim ? 0.18 : dense && !role ? 0.4 : 1,
+        opacity: dim ? 0.18 : 1,
       },
-      data: { role, dependencyClass: e.dependencyClass, dim, points: routes.get(e.id) ?? null },
-    });
+      data: { role, dependencyClass: e.dependencyClass, dim, points },
+    };
+    cache?.edges.set(e.id, flowEdge);
+    edges.push(flowEdge);
   }
   return { nodes, edges };
 }

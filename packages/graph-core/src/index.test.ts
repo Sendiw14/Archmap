@@ -119,3 +119,37 @@ describe("computeFindings hotspot rule", () => {
     expect(computeFindings(g).filter((f) => f.category === "hotspot")).toEqual([]);
   });
 });
+
+describe("computeFindings hotspot boundaries", () => {
+  const star = (n: number, typeOnly = false) => {
+    const leaves = Array.from({ length: n }, (_, i) => `file:l${String(i).padStart(2, "0")}`);
+    return {
+      nodes: ["file:hub", ...leaves].map((i) => node(i)),
+      edges: leaves.map((l) => edge(l, "file:hub", typeOnly)),
+    };
+  };
+  const hot = (g: ReturnType<typeof star>) =>
+    computeFindings(g)
+      .filter((f) => f.category === "hotspot")
+      .map((f) => f.nodes[0]);
+
+  it("flags exactly at the floor of 8 and not at 7", () => {
+    // few leaves keep mean + 2sd below 8, so the floor is the binding threshold
+    expect(hot(star(7))).toEqual([]);
+    expect(hot(star(8))).toEqual(["file:hub"]);
+  });
+  it("counts type-only edges toward coupling", () => {
+    expect(hot(star(10, true))).toEqual(["file:hub"]);
+  });
+  it("ignores edges to external packages", () => {
+    const g = star(3);
+    for (let i = 0; i < 20; i++)
+      g.edges.push({ ...edge("file:l00", `external:p${i}`), id: `x${i}` });
+    expect(hot(g)).toEqual([]);
+  });
+  it("is stable across edge order", () => {
+    const g = star(12);
+    const reversed = { nodes: g.nodes, edges: [...g.edges].reverse() };
+    expect(computeFindings(reversed)).toEqual(computeFindings(g));
+  });
+});

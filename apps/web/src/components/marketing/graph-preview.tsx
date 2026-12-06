@@ -54,6 +54,8 @@ export interface GraphPreviewProps {
   onSelect?: (id: string | null) => void;
   /** Stagger node entrance with CSS (hero only). Content is visible without it. */
   entrance?: boolean;
+  /** Drawn-edge ids in cycle order: they fade in one after another as the graph scrolls into view (CSS only). */
+  closingOrder?: string[];
   className?: string;
   /** Narrow screens: keep the drawing at least this wide and let it scroll sideways. */
   minWidth?: number;
@@ -72,6 +74,7 @@ export function GraphPreview({
   edgeFocus = null,
   onSelect,
   entrance = false,
+  closingOrder,
   className = "",
   minWidth,
 }: GraphPreviewProps) {
@@ -144,9 +147,11 @@ export function GraphPreview({
           const focused = focusEdge?.id === e.id;
           const dim = highlight?.active ? role === null : edgeFocus ? !focused : false;
           const stroke = focused ? "var(--color-cycle)" : EDGE_STROKE[role ?? "base"];
+          const step = closingOrder?.indexOf(e.id) ?? -1;
           return (
             <path
               key={e.id}
+              className={step >= 0 ? "am-closing" : undefined}
               d={roundedPath(pts)}
               fill="none"
               stroke={stroke}
@@ -154,7 +159,15 @@ export function GraphPreview({
               strokeDasharray={e.dependencyClass === "type-only" ? "7 5" : undefined}
               opacity={dim ? 0.18 : 1}
               markerEnd={`url(#${uid}-${focused ? "cycle" : (role ?? "base")})`}
-              style={{ transition: "opacity 180ms var(--ease-out-soft)" }}
+              style={{
+                transition: "opacity 180ms var(--ease-out-soft)",
+                ...(step >= 0
+                  ? ({
+                      "--r0": `${5 + step * 12}%`,
+                      "--r1": `${25 + step * 12}%`,
+                    } as React.CSSProperties)
+                  : {}),
+              }}
             />
           );
         })}

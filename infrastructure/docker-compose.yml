@@ -110,6 +110,32 @@ services:
       redis: { condition: service_healthy }
       s3: { condition: service_healthy }
 
+  # Production-style web origin. Opt in with: docker compose --profile web up --build
+  # Rewrites are baked at build time; the API URL below is the compose-internal address.
+  web:
+    profiles: ["web"]
+    <<: *hardened
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.web
+      args:
+        ARCHMAP_API_URL: http://api:4000
+        ARCHMAP_HTTPS_ONLY: "0"
+    ports: ["127.0.0.1:${ARCHMAP_WEB_PORT:-3000}:3000"]
+    tmpfs: ["/tmp:size=64m", "/app/apps/web/.next/cache:size=128m"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 5s
+      retries: 20
+
 volumes:
   pgdata:
   s3data:

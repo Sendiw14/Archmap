@@ -3,14 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Ban, CircleHelp, FileDown } from "lucide-react";
+import { CircleHelp, FileDown, Info } from "lucide-react";
 import { Badge } from "../ui/primitives";
 import { CopyButton } from "../ui/copy-button";
 import { Dialog } from "../ui/dialog";
-import { formatDateTime, relativeTime, shortSha } from "../../lib/format";
+import { DEFAULT_LIMITS } from "@archmap/contracts";
+import { formatDateTime, formatHours, relativeTime, shortSha } from "../../lib/format";
 import type { AnalysisMeta } from "../../lib/analysis-source";
 import { AnalysisProvider, useAnalysis } from "./provider";
 import {
+  CancelButton,
   CancelledScreen,
   DeleteIcon,
   ErrorScreen,
@@ -85,7 +87,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 }
 
 function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
-  const { id, canManage, cancel, remove, busy } = useAnalysis();
+  const { id, canManage, remove, busy } = useAnalysis();
   const pathname = usePathname();
   const [help, setHelp] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -94,17 +96,13 @@ function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
   const tone = STATUS_TONE[meta.status] ?? "neutral";
   const running = meta.status !== "completed" && meta.status !== "completed_with_limitations";
 
+  const kind = demo ? (meta.synthetic ? "Synthetic benchmark graph" : "Demonstration data") : null;
+
   return (
     <header className="am-no-print border-b border-line bg-bg">
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3 sm:px-6">
-        <div className="min-w-0 flex-1">
-          <p className="am-eyebrow">
-            {demo
-              ? meta.synthetic
-                ? "Synthetic benchmark graph"
-                : "Demonstration data"
-              : "Analysis"}
-          </p>
+      {/* One row on wide screens (55 px plus its 1 px rule), so the canvas starts at 112 px under the 56 px site header. */}
+      <div className="mx-auto flex min-h-[55px] max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1.5 sm:px-6 lg:py-0">
+        <div className="min-w-0 basis-full sm:basis-auto sm:flex-1 lg:max-w-[28rem]">
           <h1
             className="truncate font-display text-lg font-semibold leading-tight tracking-tight"
             title={meta.repoLabel}
@@ -122,8 +120,51 @@ function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
               meta.repoLabel
             )}
           </h1>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] leading-5 text-muted">
+            {kind && <span className="font-medium text-ink">{kind}</span>}
+            <Badge tone={tone}>{STATUS_LABEL[meta.status] ?? meta.status}</Badge>
+            {meta.commit && (
+              <span className="inline-flex items-center gap-0.5">
+                <code className="text-ink" title={meta.commit}>
+                  {shortSha(meta.commit)}
+                </code>
+                <CopyButton
+                  text={meta.commit}
+                  iconOnly
+                  ariaLabel="Copy full commit SHA"
+                  announce="Commit SHA copied"
+                  className="am-btn am-btn-quiet am-btn-sm !min-h-6 !px-1"
+                />
+              </span>
+            )}
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+
+        <nav
+          aria-label="Analysis sections"
+          className="order-last -mx-1 flex basis-full gap-1 overflow-x-auto lg:order-none lg:mx-0 lg:basis-auto"
+        >
+          {TABS.map((t) => {
+            const href = `${base}${t.slug}`;
+            const current = pathname === href;
+            return (
+              <Link
+                key={t.slug}
+                href={href}
+                aria-current={current ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium lg:min-h-[55px] ${
+                  current
+                    ? "border-primary-strong text-ink"
+                    : "border-transparent text-muted hover:text-ink"
+                }`}
+              >
+                {t.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
           <CopyButton
             text={() => `${window.location.origin}${base}`}
             label="Share"
@@ -132,16 +173,49 @@ function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
             className="am-btn"
           />
           <Link href={`${base}/report#exports`} className="am-btn">
-            <FileDown size={16} aria-hidden="true" /> Export
+            <FileDown size={16} aria-hidden="true" /> <span className="max-sm:sr-only">Export</span>
           </Link>
+          <details className="group relative">
+            <summary className="am-btn cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              <Info size={16} aria-hidden="true" /> <span className="max-sm:sr-only">Details</span>
+            </summary>
+            <dl className="absolute right-0 top-full z-30 mt-1 grid w-[19rem] max-w-[calc(100vw-2rem)] grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 rounded-xl border border-line bg-bg p-3 text-[13px] shadow-lg">
+              <dt className="text-muted">Status</dt>
+              <dd className="text-ink">{STATUS_LABEL[meta.status] ?? meta.status}</dd>
+              {meta.ref && (
+                <>
+                  <dt className="text-muted">Ref</dt>
+                  <dd className="break-all text-ink">
+                    <code>{meta.ref}</code>
+                  </dd>
+                </>
+              )}
+              <dt className="text-muted">Analyzer</dt>
+              <dd className="text-ink">
+                {meta.analyzerVersion}, schema {meta.schemaVersion}
+              </dd>
+              <dt className="text-muted">Analyzed</dt>
+              <dd className="text-ink">
+                {meta.createdAt ? (
+                  <time dateTime={meta.createdAt}>{formatDateTime(meta.createdAt)}</time>
+                ) : (
+                  "reproducible build, no timestamp"
+                )}
+              </dd>
+              {meta.expiresAt && (
+                <>
+                  <dt className="text-muted">Expires</dt>
+                  <dd className="text-ink">
+                    <time dateTime={meta.expiresAt}>{relativeTime(meta.expiresAt)}</time>
+                  </dd>
+                </>
+              )}
+            </dl>
+          </details>
           <button type="button" className="am-btn" onClick={() => setHelp(true)}>
-            <CircleHelp size={16} aria-hidden="true" /> Help
+            <CircleHelp size={16} aria-hidden="true" /> <span className="max-sm:sr-only">Help</span>
           </button>
-          {canManage && running && (
-            <button type="button" className="am-btn" onClick={cancel} disabled={busy !== null}>
-              <Ban size={16} aria-hidden="true" /> Cancel
-            </button>
-          )}
+          {canManage && running && <CancelButton />}
           {canManage && (
             <button
               type="button"
@@ -154,110 +228,6 @@ function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
           )}
         </div>
       </div>
-
-      <dl className="mx-auto mt-2 hidden max-w-[1600px] flex-wrap items-center gap-x-5 gap-y-1 px-4 text-[13px] text-muted sm:px-6 md:flex">
-        <Meta label="Status">
-          <Badge tone={tone}>{STATUS_LABEL[meta.status] ?? meta.status}</Badge>
-        </Meta>
-        {meta.commit && (
-          <Meta label="Commit">
-            <code className="text-ink" title={meta.commit}>
-              {shortSha(meta.commit)}
-            </code>
-            <CopyButton
-              text={meta.commit}
-              iconOnly
-              ariaLabel="Copy full commit SHA"
-              announce="Commit SHA copied"
-              className="am-btn am-btn-quiet am-btn-sm !min-h-7 !px-1.5"
-            />
-          </Meta>
-        )}
-        {meta.ref && (
-          <Meta label="Ref">
-            <code className="text-ink">{meta.ref}</code>
-          </Meta>
-        )}
-        <Meta label="Analyzer">
-          <span>
-            <span className="text-ink">{meta.analyzerVersion}</span>, schema{" "}
-            <span className="text-ink">{meta.schemaVersion}</span>
-          </span>
-        </Meta>
-        <Meta label="Analyzed">
-          <time dateTime={meta.createdAt ?? undefined} className="text-ink">
-            {meta.createdAt ? formatDateTime(meta.createdAt) : "reproducible build, no timestamp"}
-          </time>
-        </Meta>
-        {meta.expiresAt && (
-          <Meta label="Expires">
-            <time dateTime={meta.expiresAt} className="text-ink">
-              {relativeTime(meta.expiresAt)}
-            </time>
-          </Meta>
-        )}
-      </dl>
-      <details className="mx-auto mt-1 max-w-[1600px] px-4 text-[13px] text-muted sm:px-6 md:hidden">
-        <summary className="inline-flex min-h-9 cursor-pointer items-center gap-2">
-          <Badge tone={tone}>{STATUS_LABEL[meta.status] ?? meta.status}</Badge>
-          <span className="underline underline-offset-2">Analysis details</span>
-        </summary>
-        <dl className="grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1 pb-2">
-          {meta.commit && (
-            <>
-              <dt>Commit</dt>
-              <dd className="flex items-center gap-1 text-ink">
-                <code>{shortSha(meta.commit)}</code>
-                <CopyButton
-                  text={meta.commit}
-                  iconOnly
-                  ariaLabel="Copy full commit SHA"
-                  announce="Commit SHA copied"
-                  className="am-btn am-btn-quiet am-btn-sm !min-h-7 !px-1.5"
-                />
-              </dd>
-            </>
-          )}
-          <dt>Analyzer</dt>
-          <dd className="text-ink">
-            {meta.analyzerVersion}, schema {meta.schemaVersion}
-          </dd>
-          <dt>Analyzed</dt>
-          <dd className="text-ink">
-            {meta.createdAt ? formatDateTime(meta.createdAt) : "no timestamp (reproducible)"}
-          </dd>
-          {meta.expiresAt && (
-            <>
-              <dt>Expires</dt>
-              <dd className="text-ink">{relativeTime(meta.expiresAt)}</dd>
-            </>
-          )}
-        </dl>
-      </details>
-
-      <nav
-        aria-label="Analysis sections"
-        className="mx-auto mt-1 flex max-w-[1600px] gap-1 overflow-x-auto px-4 sm:px-6"
-      >
-        {TABS.map((t) => {
-          const href = `${base}${t.slug}`;
-          const current = pathname === href;
-          return (
-            <Link
-              key={t.slug}
-              href={href}
-              aria-current={current ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium ${
-                current
-                  ? "border-primary-strong text-ink"
-                  : "border-transparent text-muted hover:text-ink"
-              }`}
-            >
-              {t.label}
-            </Link>
-          );
-        })}
-      </nav>
 
       {help && <HelpDialog onClose={() => setHelp(false)} />}
       {confirmDelete && (
@@ -290,19 +260,12 @@ function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
         >
           <p>
             The graph and its shareable link stop working immediately, for everyone who has the
-            link. This cannot be undone.
+            link. This cannot be undone. Only this browser can delete it: if its session ends first,
+            the analysis stays available until it is deleted automatically after{" "}
+            {formatHours(DEFAULT_LIMITS.retentionHours)}.
           </p>
         </Dialog>
       )}
     </header>
-  );
-}
-
-function Meta({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <dt className="text-muted">{label}</dt>
-      <dd className="flex items-center gap-1">{children}</dd>
-    </div>
   );
 }

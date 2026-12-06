@@ -1,0 +1,37 @@
+# Worker egress isolation for Kubernetes (SEC-006). NOT APPLIED OR VERIFIED in this repository:
+# it needs a CNI that enforces NetworkPolicy and the real cluster addresses. Review the CIDRs first.
+# The worker downloads public source from GitHub and talks to Postgres, Redis and object storage.
+# Everything else, including cloud metadata (169.254.169.254) and private ranges, is denied.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: archmap-worker-egress
+spec:
+  podSelector:
+    matchLabels: { app: archmap-worker }
+  policyTypes: [Egress, Ingress]
+  ingress: [] # the worker accepts no inbound connections
+  egress:
+    - to: # cluster DNS
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to: # data stores in the same namespace
+        - podSelector: { matchLabels: { app: archmap-postgres } }
+        - podSelector: { matchLabels: { app: archmap-redis } }
+        - podSelector: { matchLabels: { app: archmap-s3 } }
+    - to: # public internet (GitHub API and codeload) except private, link-local and metadata ranges
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+      ports:
+        - { protocol: TCP, port: 443 }

@@ -1,0 +1,75 @@
+{
+  "summary": {
+    "htmlPages": 13,
+    "totalInlineScripts": 42,
+    "distinctHashes": 18,
+    "hashesSharedByMoreThanOnePage": 2
+  },
+  "pages": [
+    {
+      "page": "_global-error.html",
+      "inlineScripts": 3,
+      "bytes": 5454
+    },
+    {
+      "page": "_not-found.html",
+      "inlineScripts": 3,
+      "bytes": 17862
+    },
+    {
+      "page": "demo.html",
+      "inlineScripts": 3,
+      "bytes": 19769
+    },
+    {
+      "page": "docs/analysis-coverage.html",
+      "inlineScripts": 3,
+      "bytes": 36686
+    },
+    {
+      "page": "docs/architecture.html",
+      "inlineScripts": 3,
+      "bytes": 62768
+    },
+    {
+      "page": "docs/cli.html",
+      "inlineScripts": 3,
+      "bytes": 37010
+    },
+    {
+      "page": "docs/getting-started.html",
+      "inlineScripts": 3,
+      "bytes": 31880
+    },
+    {
+      "page": "docs/troubleshooting.html",
+      "inlineScripts": 3,
+      "bytes": 43386
+    },
+    {
+      "page": "docs.html",
+      "inlineScripts": 3,
+      "bytes": 27842
+    },
+    {
+      "page": "import.html",
+      "inlineScripts": 3,
+      "bytes": 33291
+    },
+    {
+      "page": "index.html",
+      "inlineScripts": 6,
+      "bytes": 133189
+    },
+    {
+      "page": "privacy.html",
+      "inlineScripts": 3,
+      "bytes": 29270
+    },
+    {
+      "page": "security.html",
+      "inlineScripts": 3,
+      "bytes": 33668
+    }
+  ]
+}

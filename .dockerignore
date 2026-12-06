@@ -5,6 +5,11 @@ docs
 tests
 apps/web/*
 !apps/web/package.json
+# the web image (infrastructure/Dockerfile.web) builds from these; without them next build finds no app directory
+!apps/web/src
+!apps/web/next.config.ts
+!apps/web/tsconfig.json
+!apps/web/postcss.config.mjs
 **/*.test.ts
 .env
 .env.*

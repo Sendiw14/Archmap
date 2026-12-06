@@ -18,21 +18,19 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active = true) 
       root?.querySelector<HTMLElement>("[data-autofocus]") ??
       root?.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus();
+    // Tab is handled fully here, not only at the ends: engines differ on whether a scrollable
+    // region hands focus on to the next control (WebKit let focus escape the dialog from one).
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Tab" || !root) return;
       const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (el) => el.offsetParent !== null,
+        (el) => el.offsetParent !== null && el.tabIndex >= 0,
       );
       if (items.length === 0) return;
-      const a = items[0]!;
-      const z = items[items.length - 1]!;
-      if (e.shiftKey && document.activeElement === a) {
-        e.preventDefault();
-        z.focus();
-      } else if (!e.shiftKey && document.activeElement === z) {
-        e.preventDefault();
-        a.focus();
-      }
+      e.preventDefault();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const last = items.length - 1;
+      const next = e.shiftKey ? (i <= 0 ? last : i - 1) : i === -1 || i === last ? 0 : i + 1;
+      items[next]!.focus();
     };
     root?.addEventListener("keydown", onKey);
     return () => {

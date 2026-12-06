@@ -1,0 +1,46 @@
+{
+  "options": {
+    "elk.algorithm": "layered",
+    "elk.edgeRouting": "POLYLINE",
+    "elk.layered.nodePlacement.strategy": "SIMPLE",
+    "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",
+    "elk.layered.thoroughness": "1",
+    "elk.layered.cycleBreaking.strategy": "GREEDY"
+  },
+  "method": "Node 24 main thread, single run, no rendering; share = edges whose importer is left of the imported module",
+  "rows": [
+    {
+      "files": 200,
+      "drawnNodes": 214,
+      "drawnEdges": 663,
+      "layoutMs": 252,
+      "widthPx": 12566,
+      "heightPx": 2009,
+      "edgesPointingRight": 661,
+      "share": 0.997,
+      "layers": 40
+    },
+    {
+      "files": 300,
+      "drawnNodes": 318,
+      "drawnEdges": 1008,
+      "layoutMs": 270,
+      "widthPx": 16640,
+      "heightPx": 2927,
+      "edgesPointingRight": 1003,
+      "share": 0.995,
+      "layers": 51
+    },
+    {
+      "files": 500,
+      "drawnNodes": 526,
+      "drawnEdges": 1665,
+      "layoutMs": 502,
+      "widthPx": 19927,
+      "heightPx": 4769,
+      "edgesPointingRight": 1616,
+      "share": 0.971,
+      "layers": 56
+    }
+  ]
+}

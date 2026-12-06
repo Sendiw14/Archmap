@@ -1,0 +1,14 @@
+## PERF=1 pnpm --filter @archmap/web test:e2e perf | 2026-12-06T04:36:03Z
+
+> @archmap/web@0.1.0 test:e2e /Users/sendiwkithnada/Documents/Archmap/apps/web
+> playwright test perf
+
+
+Running 3 tests using 3 workers
+
+  ✓  3 [chromium] › e2e/perf.spec.ts:107:3 › grouped rendering at 1000 modules (2.2s)
+  ✓  2 [chromium] › e2e/perf.spec.ts:107:3 › grouped rendering at 5000 modules (2.4s)
+  ✓  1 [chromium] › e2e/perf.spec.ts:27:1 › indexed search on the 1,000-module graph, input to rendered result (p95 <= 150 ms) (5.3s)
+
+  3 passed (10.5s)
+## exit 0 | duration 11s

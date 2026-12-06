@@ -1,0 +1,41 @@
+{
+  "search1000": {
+    "samples": 60,
+    "coldFirstQueryMs": 40.6,
+    "p50": 33.3,
+    "p95": 34.2,
+    "max": 36.2,
+    "p95AllSamples": 34.3,
+    "method": "set input value, dispatch input event, wait two animation frames (React commit and paint) in a production build, graph view with 1,000 modules grouped",
+    "device": {
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memGB": 16,
+      "platform": "darwin 27.0.0",
+      "node": "v24.11.1",
+      "browser": "Chromium 159.0.8154.6"
+    }
+  },
+  "grouped1000": {
+    "pageLoadToFirstGraphMs": 963,
+    "initialItems": "1,046 modules drawn as 39 items (33 groups), 3,412 dependencies, 12 unresolved",
+    "initialLayout": "Edges are drawn for the selection; the list has every dependency. ELK layered (fast) layout, Web Worker, 461 ms",
+    "expandGroupMs": 272,
+    "layoutAfterExpand": "Edges are drawn for the selection; the list has every dependency. ELK layered (fast) layout, Web Worker, 239 ms",
+    "selectModuleToInspectorMs": 87,
+    "listViewMs": 67,
+    "jsHeapMB": 17.4,
+    "jsHeapBeforeExpandMB": 17.4
+  },
+  "grouped5000": {
+    "pageLoadToFirstGraphMs": 1001,
+    "initialItems": "5,046 modules drawn as 39 items (39 groups), 17,186 dependencies, 49 unresolved",
+    "initialLayout": "Edges are drawn for the selection; the list has every dependency. ELK layered (fast) layout, Web Worker, 704 ms",
+    "expandGroupMs": 642,
+    "layoutAfterExpand": "Edges are drawn for the selection; the list has every dependency. ELK layered (fast) layout, Web Worker, 603 ms",
+    "selectModuleToInspectorMs": 82,
+    "listViewMs": 96,
+    "jsHeapMB": 33.5,
+    "jsHeapBeforeExpandMB": 33.5
+  }
+}
