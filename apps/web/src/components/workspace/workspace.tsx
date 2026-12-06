@@ -567,7 +567,7 @@ export function Workspace({
             {view === null ? (
               <div
                 role="status"
-                className="grid h-full min-h-[240px] place-items-center p-6 text-sm text-muted"
+                className="grid h-full min-h-[68dvh] place-items-center p-6 text-sm text-muted lg:min-h-[240px]"
               >
                 Preparing the workspace&hellip;
               </div>
