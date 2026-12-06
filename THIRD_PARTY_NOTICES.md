@@ -8,6 +8,17 @@ Production dependencies of the workspace, generated from `pnpm licenses list --p
 - `elkjs` (EPL-2.0 OR GPL-3.0-or-later): used under EPL-2.0. Confirm the choice of EPL-2.0 is acceptable.
 - `caniuse-lite` (CC-BY-4.0): browser-support data used by the build toolchain; attribution is satisfied by this notice.
 
+## Fonts and icons
+
+| Asset                      | Source       | License                   | How it ships                                                                     |
+| -------------------------- | ------------ | ------------------------- | -------------------------------------------------------------------------------- |
+| Newsreader (display serif) | Google Fonts | SIL Open Font License 1.1 | fetched at build time by `next/font/google` and self-hosted from the site origin |
+| Inter (interface)          | Google Fonts | SIL Open Font License 1.1 | same                                                                             |
+| JetBrains Mono (code)      | Google Fonts | SIL Open Font License 1.1 | same                                                                             |
+| `lucide-react` icons       | npm package  | ISC                       | bundled SVG components                                                           |
+
+The OFL licenses of the three typefaces were taken from the Google Fonts catalogue and the font families' public listings; they were not re-read from the font files in this phase. The build needs network access to Google Fonts (ADR-0007).
+
 ## All production packages
 
 | Package                                         | Version      | License                     |

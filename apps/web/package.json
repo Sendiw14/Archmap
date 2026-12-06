@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "test:e2e:screens": "SCREENSHOTS=1 playwright test screenshots",
     "bench": "PERF=1 playwright test perf",
-    "check:no-gallery": "node scripts/check-no-gallery.mjs"
+    "check:no-gallery": "node scripts/check-no-gallery.mjs",
+    "check:bundle": "node scripts/check-bundle-budget.mjs"
   },
   "dependencies": {
     "@archmap/contracts": "workspace:^",

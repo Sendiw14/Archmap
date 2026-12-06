@@ -1,14 +1,29 @@
 # Changelog
 
-## Unreleased
+All notable changes. Dates are 2026. The analyzer and graph schema (`SCHEMA_VERSION` 1.0.0) are unchanged by the redesign unless stated.
 
-- Hosted analysis: Fastify API, BullMQ worker, Postgres/Drizzle, S3 artifacts, public GitHub acquisition with safe extraction and isolated child-process analysis, anonymous management capability, quotas, 24 h retention, OpenAPI contract.
-- Web: full workspace (`/analyses/[id]`, insights, files, report with JSON/Markdown/SVG export), editorial landing page, `/import`, docs, privacy, security; Playwright E2E with axe.
-- CLI: installable bundled package (`pnpm build:cli`).
-- Fixed: directory imports (`".."`, `"./"`) were unresolved; API/worker crashed on Postgres restart.
+## Unreleased: redesign (branch `redesign/v2`, not merged, not published)
 
-- Analysis engine: discovery, extraction, TypeScript-based resolution, graph schema 1.0.0, cycle/hotspot/unresolved findings.
-- Local CLI: `analyze` (JSON/Markdown), `doctor`.
-- 18 golden fixtures, security boundary tests, analyzer benchmark.
-- Web demo (`/demo`) on real analyzer output with graph, inspector, cycles, potential impact and list view.
-- graph-core: findings moved to Node-only `@archmap/graph-core/findings`; core algorithms are browser-safe.
+### Security
+
+- `tar` 7.5.23 to 8.1.3 in the hosted extraction path; `minimatch` and `cross-spawn` pinned to patched versions. `pnpm audit` is clean.
+- Markdown reports neutralize newlines, brackets, backslashes and backticks from repository-controlled text.
+- A pathological file under the size cap (deep nesting) now yields a `parse-error` diagnostic instead of failing the whole analysis (ADR-0013).
+
+### Added
+
+- CLI `--timeout <seconds>` (default 600), checked between files (ADR-0012).
+- Ledger visual direction across the site and workspace: statement block, ruled lists, serif display type, CSS scroll-driven reveals.
+- Hosted flow: cancel confirmation, recovery actions for failed jobs, polling that pauses in hidden tabs, one E2E test per error code.
+- Web production image (`infrastructure/Dockerfile.web`), compose `web` profile, worker egress isolation artifacts (`infrastructure/egress/`). Neither has been built or applied.
+- Accessibility: automated reflow, text-spacing, forced-colors and keyboard checks; manual test plan (not yet run by a person).
+- Bundle-size budget check (`pnpm --filter @archmap/web check:bundle`), memory-growth test, parser stress benchmark.
+- `THIRD_PARTY_NOTICES.md`.
+
+### Changed
+
+- The web app no longer triggers a CSP `eval` violation in Firefox: zod's parser compiler is turned off (G-XB-03).
+
+### Known limits
+
+- No production deployment, no screen-reader run, no field performance data. See `docs/redesign/gap-ledger.md` and `docs/status.md`.
