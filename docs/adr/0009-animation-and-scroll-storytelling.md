@@ -27,3 +27,13 @@ Frame cost of the hero contract (60 SVG groups, opacity 0 to 1, 28 ms stagger, 4
 6. **No 3D, WebGL or shader effects.** No effect in this design carries meaning that SVG cannot (the hero graph is server-rendered SVG), so RDX-050 has nothing to satisfy. If one is proposed later it needs meaning, a static fallback, context-loss handling, offscreen pause and a reduced-motion still frame.
 
 **Limits.** Feature detection and a synthetic opacity test, not the real hero; scroll-driven behavior in real layouts (sticky pins, steps) is judged in Phase 7; Safari on real devices is untested. The first WebKit run's gap is unexplained and was not reproduced.
+
+## Amendment 1 (Phase 7, 2026-12-06): the CSS decision, tested in the real layout
+
+**What changed.** `Reveal` is a plain server component that adds the class `am-reveal`. In `globals.css`, inside `@supports (animation-timeline: view())` and `@media (prefers-reduced-motion: no-preference)`, that class runs a scrubbed opacity and 14 px translate over `entry 0% to entry 45%`. Everywhere else the element is in its final pose. The cycle-closing sequence on the landing page uses the same mechanism per edge. No script, observer or timer is involved.
+
+**Why it closes G-XB-01.** The animation is a function of scroll position. A section that a fast scroll skips is past its range, so it is complete; there is no event to miss and no hidden state to leave behind. The WebKit scroll test, which had been `test.fixme`, now runs in all three engines and passes.
+
+**Consequences.** `motion` 14.14.0 has no importer left in `apps/web`. It stays in `package.json` for now because removing it changes the shared lockfile; the owner decides. The "one animation authority per element" rule is trivially met. Between the P0 baseline and now, first-load JavaScript on `/` went from 1,061.4 to 997.1 KiB decoded (337.5 to 313.7 KiB gzip), which includes earlier phases' changes, so the part due to this change is not isolated.
+
+**Not decided here.** Scrubbed reveals read as slower on a slow scroll than a timed one; no user testing was done. `animation-range` with custom properties (the per-edge ranges) works in the three installed engines; older browsers fall back to the final pose.

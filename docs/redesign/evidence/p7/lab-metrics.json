@@ -1,0 +1,239 @@
+{
+  "date": "2026-12-06T14:41:00.486Z",
+  "cpu": "Apple M4",
+  "cores": 10,
+  "platform": "darwin 27.0.0",
+  "node": "v24.11.1",
+  "browser": "Chromium 159.0.8154.6",
+  "build": "next start (production build), memory-free: demo data only, cold browser context per route",
+  "profiles": {
+    "desktop": {
+      "cpuSlowdown": 1,
+      "network": "none",
+      "routes": {
+        "/": {
+          "firstLoadJsKiB": {
+            "decoded": 997.1,
+            "gzip": 313.7,
+            "files": 15
+          },
+          "lcpMs": 100,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 0,
+          "domNodes": 1505,
+          "networkIdleMs": 2204
+        },
+        "/demo": {
+          "firstLoadJsKiB": {
+            "decoded": 2481.5,
+            "gzip": 753.8,
+            "files": 20
+          },
+          "lcpMs": 124,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 0,
+          "domNodes": 1101,
+          "networkIdleMs": 2251
+        },
+        "/import": {
+          "firstLoadJsKiB": {
+            "decoded": 997.1,
+            "gzip": 313.7,
+            "files": 15
+          },
+          "lcpMs": 56,
+          "cls": 0.0133,
+          "longTaskOver50msTotalMs": 0,
+          "domNodes": 229,
+          "networkIdleMs": 2150
+        },
+        "/analyses/demo-archmap": {
+          "firstLoadJsKiB": {
+            "decoded": 2569.2,
+            "gzip": 784.7,
+            "files": 24
+          },
+          "lcpMs": 192,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 0,
+          "domNodes": 1104,
+          "networkIdleMs": 2331
+        },
+        "/analyses/demo-archmap/insights": {
+          "firstLoadJsKiB": {
+            "decoded": 1091.3,
+            "gzip": 339.7,
+            "files": 18
+          },
+          "lcpMs": 124,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 0,
+          "domNodes": 569,
+          "networkIdleMs": 2162
+        },
+        "/analyses/demo-archmap/report": {
+          "firstLoadJsKiB": {
+            "decoded": 1106.7,
+            "gzip": 346.2,
+            "files": 19
+          },
+          "lcpMs": 112,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 0,
+          "domNodes": 283,
+          "networkIdleMs": 2129
+        },
+        "/analyses/demo-synthetic-1000": {
+          "firstLoadJsKiB": {
+            "decoded": 2545.7,
+            "gzip": 781.7,
+            "files": 23
+          },
+          "lcpMs": 212,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 0,
+          "domNodes": 1123,
+          "networkIdleMs": 2377
+        },
+        "/docs": {
+          "firstLoadJsKiB": {
+            "decoded": 997.1,
+            "gzip": 313.7,
+            "files": 15
+          },
+          "lcpMs": 64,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 0,
+          "domNodes": 178,
+          "networkIdleMs": 2122
+        },
+        "/privacy": {
+          "firstLoadJsKiB": {
+            "decoded": 995.3,
+            "gzip": 312.7,
+            "files": 14
+          },
+          "lcpMs": 116,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 0,
+          "domNodes": 157,
+          "networkIdleMs": 2179
+        }
+      }
+    },
+    "mobile-mid": {
+      "cpuSlowdown": 4,
+      "network": "1.6 Mbps / 150 ms RTT",
+      "routes": {
+        "/": {
+          "firstLoadJsKiB": {
+            "decoded": 997.1,
+            "gzip": 313.7,
+            "files": 15
+          },
+          "lcpMs": 808,
+          "cls": 0.0002,
+          "longTaskOver50msTotalMs": 15,
+          "domNodes": 1505,
+          "networkIdleMs": 5512
+        },
+        "/demo": {
+          "firstLoadJsKiB": {
+            "decoded": 1017.5,
+            "gzip": 315,
+            "files": 14
+          },
+          "lcpMs": 2912,
+          "cls": 0.0481,
+          "longTaskOver50msTotalMs": 19,
+          "domNodes": 619,
+          "networkIdleMs": 5511
+        },
+        "/import": {
+          "firstLoadJsKiB": {
+            "decoded": 997.1,
+            "gzip": 313.7,
+            "files": 15
+          },
+          "lcpMs": 840,
+          "cls": 0.079,
+          "longTaskOver50msTotalMs": 15,
+          "domNodes": 229,
+          "networkIdleMs": 5488
+        },
+        "/analyses/demo-archmap": {
+          "firstLoadJsKiB": {
+            "decoded": 1023.7,
+            "gzip": 317.6,
+            "files": 15
+          },
+          "lcpMs": 796,
+          "cls": 0.0469,
+          "longTaskOver50msTotalMs": 9,
+          "domNodes": 619,
+          "networkIdleMs": 5134
+        },
+        "/analyses/demo-archmap/insights": {
+          "firstLoadJsKiB": {
+            "decoded": 718.4,
+            "gzip": 212.1,
+            "files": 13
+          },
+          "lcpMs": 2504,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 16,
+          "domNodes": 563,
+          "networkIdleMs": 4937
+        },
+        "/analyses/demo-archmap/report": {
+          "firstLoadJsKiB": {
+            "decoded": 733.8,
+            "gzip": 218.5,
+            "files": 14
+          },
+          "lcpMs": 2528,
+          "cls": 0,
+          "longTaskOver50msTotalMs": 25,
+          "domNodes": 277,
+          "networkIdleMs": 5000
+        },
+        "/analyses/demo-synthetic-1000": {
+          "firstLoadJsKiB": {
+            "decoded": 1000.2,
+            "gzip": 314.7,
+            "files": 14
+          },
+          "lcpMs": 2784,
+          "cls": 0.0469,
+          "longTaskOver50msTotalMs": 11,
+          "domNodes": 4681,
+          "networkIdleMs": 5194
+        },
+        "/docs": {
+          "firstLoadJsKiB": {
+            "decoded": 997.1,
+            "gzip": 313.7,
+            "files": 15
+          },
+          "lcpMs": 824,
+          "cls": 0.0006,
+          "longTaskOver50msTotalMs": 5,
+          "domNodes": 178,
+          "networkIdleMs": 5441
+        },
+        "/privacy": {
+          "firstLoadJsKiB": {
+            "decoded": 513.8,
+            "gzip": 153.7,
+            "files": 8
+          },
+          "lcpMs": 848,
+          "cls": 0.0014,
+          "longTaskOver50msTotalMs": 13,
+          "domNodes": 150,
+          "networkIdleMs": 4504
+        }
+      }
+    }
+  }
+}
