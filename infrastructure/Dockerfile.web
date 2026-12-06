@@ -19,10 +19,10 @@ RUN pnpm --filter @archmap/web build
 
 FROM node:24.11.1-slim
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PNPM_HOME=/pnpm PATH=/pnpm:$PATH
-RUN corepack enable
 WORKDIR /app
 COPY --from=build --chown=root:root /app /app
 USER node
 EXPOSE 3000
 WORKDIR /app/apps/web
-CMD ["pnpm", "exec", "next", "start", "-H", "0.0.0.0", "-p", "3000"]
+# Run next directly: `pnpm exec` makes corepack download pnpm into a home cache, which the read-only, non-root container cannot write.
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
