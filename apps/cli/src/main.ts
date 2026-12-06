@@ -14,6 +14,22 @@ const positiveInt = (v: string) => {
   return n;
 };
 
+export class TimeoutError extends Error {}
+
+/**
+ * Cooperative wall-clock limit. The analyzer is synchronous, so the check runs from its per-file
+ * progress callback. A single file is bounded by --max-file-bytes, so the overshoot is one file's parse.
+ */
+export function deadlineCheck(limitSeconds: number, now: () => number = Date.now) {
+  const end = now() + limitSeconds * 1000;
+  return () => {
+    if (now() > end)
+      throw new TimeoutError(
+        `analysis exceeded the ${limitSeconds} s time limit; raise --timeout, lower --max-files, or exclude folders with -e`,
+      );
+  };
+}
+
 export function buildProgram() {
   const program = new Command()
     .name("archmap")
@@ -33,6 +49,7 @@ export function buildProgram() {
     .option("-e, --exclude <glob...>", "exclude repository-relative globs (repeatable)")
     .option("--max-files <n>", "maximum source files to analyze", positiveInt, 10_000)
     .option("--max-file-bytes <n>", "skip files larger than this", positiveInt, 2 * 1024 * 1024)
+    .option("--timeout <seconds>", "stop after this many seconds", positiveInt, 600)
     .option("--reproducible", "omit timestamp for byte-identical output")
     .option("-q, --quiet", "no progress output")
     .action((root: string, o) => {
@@ -42,6 +59,7 @@ export function buildProgram() {
         return;
       }
       const tty = process.stderr.isTTY && !o.quiet;
+      const checkDeadline = deadlineCheck(o.timeout);
       let result;
       try {
         result = analyze(root, {
@@ -49,13 +67,15 @@ export function buildProgram() {
           maxFiles: o.maxFiles,
           maxFileBytes: o.maxFileBytes,
           reproducible: !!o.reproducible,
-          onProgress: tty
-            ? (_p, d, t) => d % 50 === 0 && process.stderr.write(`\ranalyzing ${d}/${t} files`)
-            : undefined,
+          onProgress: (_p, d, t) => {
+            checkDeadline();
+            if (tty && d % 50 === 0) process.stderr.write(`\ranalyzing ${d}/${t} files`);
+          },
         });
       } catch (err) {
+        if (tty) process.stderr.write("\r\x1b[K");
         process.stderr.write(
-          `error: ${err instanceof AnalysisError ? err.message : String(err)}\n`,
+          `error: ${err instanceof AnalysisError || err instanceof TimeoutError ? err.message : String(err)}\n`,
         );
         process.exitCode = err instanceof AnalysisError ? EXIT.usage : EXIT.failed;
         return;

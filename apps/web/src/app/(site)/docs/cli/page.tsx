@@ -16,7 +16,7 @@ export default function CliDocs() {
       lead="The CLI is the complete local product: it analyzes a checkout on your machine and writes JSON or Markdown. It never uploads source code."
     >
       <h2 id="usage">Usage</h2>
-      <CodeBlock label="CLI synopsis">{`archmap analyze [path] [-f json|markdown] [-o file] [-e glob...] [--max-files n] [--max-file-bytes n] [--reproducible] [-q]
+      <CodeBlock label="CLI synopsis">{`archmap analyze [path] [-f json|markdown] [-o file] [-e glob...] [--max-files n] [--max-file-bytes n] [--timeout seconds] [--reproducible] [-q]
 archmap doctor`}</CodeBlock>
       <p>
         From a clone of the repository, <code>pnpm archmap</code> runs{" "}
@@ -65,6 +65,11 @@ archmap doctor`}</CodeBlock>
             <code key="a">--max-file-bytes &lt;n&gt;</code>,
             <code key="b">2097152</code>,
             "Skip files larger than this many bytes (2 MiB by default).",
+          ],
+          [
+            <code key="a">--timeout &lt;seconds&gt;</code>,
+            <code key="b">600</code>,
+            "Stop with exit code 1 if the analysis runs longer than this. Checked between files.",
           ],
           [
             <code key="a">--reproducible</code>,

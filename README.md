@@ -109,6 +109,7 @@ archmap analyze [path] [options]
   -e, --exclude <glob...>        exclude repository-relative globs
       --max-files <n>            maximum source files (default 10000)
       --max-file-bytes <n>       skip larger files (default 2 MiB)
+      --timeout <seconds>        stop after this many seconds (default 600)
       --reproducible             omit the timestamp for byte-identical output
   -q, --quiet                    no progress output
 archmap doctor                   check the environment
