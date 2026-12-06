@@ -1,5 +1,9 @@
 # Route index: M4 full workspace and M6 website
 
+> **Redesign note (Phase 3, 2026-12-06).** This file describes the routes and states as built before the redesign and stays accurate for behavior. The visual and motion layer is being replaced: see [direction.md](direction.md),
+> [system.md](system.md), [motion.md](motion.md) (replaces the motion contract below), [surfaces.md](surfaces.md) (per-surface specs for the redesign) and [tokens.css](tokens.css). Routes and query parameters are unchanged
+> ([behavior-contract.md](../redesign/behavior-contract.md)); one route is added in Phase 5, the component gallery, which is excluded from production builds and robots.
+
 Scope: every route in spec 9, with purpose, states, components, interaction checklist, accessibility notes and screenshots.
 Screenshots are in `docs/design/screenshots/` (`<name>-desktop.png` at 1440 px, `<name>-mobile.png` at 390 px), captured by
 `SCREENSHOTS=1 pnpm --filter @archmap/web test:e2e screenshots` with `prefers-reduced-motion: reduce` so every reveal is in its final pose.

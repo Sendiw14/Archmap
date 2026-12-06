@@ -5,25 +5,30 @@ Read this first in every session. Master prompt: `ARCHMAP Master Prompt Redesign
 
 ## Current phase
 
-**P0, P1 and P2 complete. Gate G2 answered 2026-12-06: owner chose B (Ledger) with conditions, recorded in ADR-0006 (accepted, not provisional). P3 is next.**
+**P0 to P3 complete (P3 report: [phase-reports/p3.md](phase-reports/p3.md)). Gate G2 answered 2026-12-06: owner chose B (Ledger), ADR-0006 accepted with Amendment 1. P4 (technical spikes) is next.**
 
 ## What exists
 
-| Deliverable                                  | Path                                                                 | State                             |
-| -------------------------------------------- | -------------------------------------------------------------------- | --------------------------------- |
-| Baseline, measurements, critique, drift list | `docs/redesign/baseline.md`, `docs/redesign/evidence/baseline/`      | done                              |
-| Behavior contract                            | `docs/redesign/behavior-contract.md`                                 | done, needs P5 tests              |
-| Before-screenshots, 196 at seven widths      | `docs/redesign/before/` (390 and 1440 px committed)                  | done                              |
-| Capture and measurement tools                | `docs/redesign/tools/capture.mjs`, `measure.mjs`                     | done, reusable for after-evidence |
-| RDX register (RDX-001 to RDX-090)            | `docs/requirements/traceability.md`, section "Redesign requirements" | done                              |
-| Gap ledger                                   | `docs/redesign/gap-ledger.md`                                        | done                              |
-| Spec and prompt section maps                 | `docs/redesign/spec-map.md`                                          | done                              |
+| Deliverable                                     | Path                                                                              | State                             |
+| ----------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------- |
+| Baseline, measurements, critique, drift list    | `docs/redesign/baseline.md`, `docs/redesign/evidence/baseline/`                   | done                              |
+| Behavior contract                               | `docs/redesign/behavior-contract.md`                                              | done, needs P5 tests              |
+| Before-screenshots, 196 at seven widths         | `docs/redesign/before/` (390 and 1440 px committed)                               | done                              |
+| Capture and measurement tools                   | `docs/redesign/tools/capture.mjs`, `measure.mjs`                                  | done, reusable for after-evidence |
+| RDX register (RDX-001 to RDX-090)               | `docs/requirements/traceability.md`, section "Redesign requirements"              | done                              |
+| Gap ledger                                      | `docs/redesign/gap-ledger.md`                                                     | done                              |
+| Spec and prompt section maps                    | `docs/redesign/spec-map.md`                                                       | done                              |
+| Creative brief, research (10 sources), concepts | `docs/redesign/creative-brief.md`, `concepts.md`, `concepts/`                     | done                              |
+| Graph-view condition result                     | `docs/redesign/graph-view-condition.md`, `concepts/graph-*.mjs`                   | done, 1x only                     |
+| Direction, system, motion, surfaces, tokens     | `docs/design/direction.md`, `system.md`, `motion.md`, `surfaces.md`, `tokens.css` | proposed, not built               |
+| Quality contract                                | `docs/redesign/quality-contract.md`                                               | draft, unset targets until P4     |
+| Contrast checker for proposed tokens            | `docs/redesign/tools/contrast-check.mjs`                                          | 90 checks, 0 failing              |
 
 ## Decisions so far
 
-**G2 answered:** owner chose B (Ledger, 43/50) with the recommended conditions: P3 must prototype the full-size Graph view at 26 files and 1,000 nodes (fallback A for the canvas only), and the Ledger must be shown usable at hundreds of rows. C's package matrix goes on Insights. See [ADR-0006](../adr/0006-creative-direction-ledger.md).
+**G2 answered:** owner chose B (Ledger, 43/50). Condition 1 (Graph view at 26 nodes and 1,000 files) was run in P3: passes at 26 nodes with a zoom floor, fails at 1,000 files with all edges drawn; ADR-0006 Amendment 1 adopts edges on demand instead of the A fallback (owner may overrule). Condition 2 (Ledger table at hundreds of rows) is still open. C's package matrix goes on Insights. See [ADR-0006](../adr/0006-creative-direction-ledger.md).
 
-No other decision needs an ADR yet. Conflict resolutions from prompt section 3 are adopted as written (new palette is an output of P2; light theme first-class;
+ADR-0007 (palette, fonts, amending spec 10.1, 21, 24) is pending the P4 font spike; the palette in `docs/design/tokens.css` is provisional. No other decision needs an ADR yet. Conflict resolutions from prompt section 3 are adopted as written (new palette is an output of P2; light theme first-class;
 TypeScript analyzer line stays on 6; no analytics; `packages/ui` only with a second consumer). They become ADRs at the moment they are acted on.
 
 ## Verified and unverified
@@ -39,7 +44,7 @@ real devices, field data, graph timings above 5,000 nodes, the 1.0 s and 45 MB g
 1. **Spec full reads not done.** Prompt P0.2 requires full reads of spec sections 0 to 2, 7 to 15 and 17 to 24, all docs in `docs/architecture/`, `docs/benchmarks/`,
    `docs/security/threat-model.md`, ADR-0001 to 0005, the PRD, `docs/api/openapi.json` and `packages/contracts`. Read so far: headings of the spec, spec 10.1 and 13.1 to 13.2,
    `status.md`, `routes.md`, `m3-demo.md`, `traceability.md`, `architecture/overview.md`, `docs/benchmarks/web.md` (partly), and the web error, poll, session and client sources.
-   Finish before P3. The register rows seeded in P1 come from the prompt, not from a full spec read, so P3 may add rows.
+   Still open after P3 (sections 9.x and 10 were read; 0 to 2, 11 to 15 and 17 to 24 were not). The register rows seeded in P1 come from the prompt, not from a full spec read, so P3 may add rows.
 2. **Written code audit is partial (RDX-006).** Done: rendering modes, routes, shortcuts, storage, deep links, error mapping, exports, workspace.tsx size. Not done: component
    duplication inventory, which E2E assertions depend on markup, dead-code search, a proposed split of `workspace.tsx`.
 3. **Screenshot review is partial.** Four of 196 captures were viewed. The full written review against the rubric happens in P10; defects seen early are in the gap ledger.
@@ -62,5 +67,5 @@ node docs/redesign/tools/measure.mjs http://localhost:3000 docs/redesign/evidenc
 
 ## Next
 
-P3 (design system and per-route specs, quality contract RDX-090). Before P3: finish the full spec reads (open item 1) and read more reference sources (research is at the minimum).
+P4: measured spikes (graph renderer at 100 to 25,000 nodes with edges on demand, animation, fonts, CSP) and ADRs; set the unset targets in the quality contract; ADR-0007. Then P5 (foundation: tokens into Tailwind, primitives, gallery, Firefox and WebKit E2E, contrast test amended).
 P2 caveats: prototypes are static HTML with system fonts, hand-placed cycle layouts, no interaction, no accessibility testing; graph legibility is unproven above 8 nodes for every concept; the cartographic seed was rejected on paper only.
