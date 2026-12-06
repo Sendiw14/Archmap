@@ -20,3 +20,7 @@ Status: Accepted (2026-12-06, Phase 4). Records the remaining rows of prompt sec
 **Data loading.** Bundled demo graphs load lazily per sample (unchanged); keep zod validation of every graph (`ArchmapGraph`). The measured pipeline cost at 25,000 files is 0.6 s in Node (ADR-0008), so no compression or streaming is justified by measurement. The 41.7 MiB payload at 25,000 files is an API and transport question and is not changed here.
 **Icons.** Original SVG glyphs for domain concepts (module, package, cycle, impact, evidence, unresolved, runtime, type-only); `lucide-react` stays for utility icons only if stroke weight and corner treatment match, otherwise utility icons are drawn in the same set. Provenance and licenses are logged in `docs/design/icons.md` when the set is made.
 **New dependency rule.** None added here. Any later addition records why, license, maintenance, measured bundle cost, overlap and exit plan, and `pnpm audit` plus the license check run afterward (the `tar` advisory G-SEC-01 is scheduled for Phase 9).
+
+## Amendment (P12, 2026-12-06): icons
+
+The original domain glyph set and `docs/design/icons.md` were not built. The application uses `lucide-react` (ISC licence) for every icon, with `aria-hidden` on decorative ones; licences are listed in `THIRD_PARTY_NOTICES.md`. Original glyphs are deferred to a later iteration (audit finding F-07).

@@ -26,6 +26,10 @@ All notable changes. Dates are 2026. The analyzer and graph schema (`SCHEMA_VERS
 - Dense grouped overviews of large graphs open as a packed grid with many groups in view (ADR-0014); edges appear when a module is selected.
 - On phones the workspace header actions fit one row, the workspace placeholder keeps its height, and the import page shows the service-health notice below the form, so the page no longer shifts while loading. The demonstration banner is part of the server HTML.
 
+### Documentation
+
+- `docs/status.md` rewritten; final audit in `docs/redesign/final-audit.md`; README numbers and screenshots refreshed.
+
 ### Known limits
 
 - No production deployment, no screen-reader run, no field performance data. See `docs/redesign/gap-ledger.md` and `docs/status.md`.

@@ -1,98 +1,126 @@
 # Development status and release-readiness report
 
-_Last updated: 2026-12-06 (redesign branch `redesign/v2`; per-phase state is in `docs/redesign/STATE.md`). Sections below the verdict describe the 2026-11-22 baseline unless dated otherwise. Format follows spec §23. "Verified" means an executed test or recorded run; everything else is labelled._
+_Rewritten 2026-12-06 at the end of the redesign (branch `redesign/v2`, base commit `0eeedf8`, nothing pushed). Format follows spec §23. Status words are used as the prompt defines them: implemented, tested, verified, partially verified, unverified, incomplete, blocked, deferred, not applicable. "Verified" means an executed test or a recorded run. The audit behind this report is [final-audit.md](redesign/final-audit.md); per-phase detail is in [redesign/phase-reports](redesign/phase-reports); the handoff file is [redesign/STATE.md](redesign/STATE.md)._
 
-## Verdict
+## 19. Verdict
 
-**Not production-ready. Feature-complete for v1.0 and verified locally; release blocked on items that need the project owner or a real deployment.**
+**Release candidate, verified locally.** Not production-ready: there is no deployment, no field performance data, no screen-reader session, no independent verifier, and the Docker-dependent test layers were not run for the redesign. The absence of defects found is not proof there are none.
 
-Release blockers (spec §21):
+## 1. Implementation summary
 
-1. **No production deployment.** Owner chose to prepare only (no paid infrastructure yet); vendor-neutral guide in `docs/architecture/deployment.md`. Smoke tests ran only against the local Docker stack.
-2. **Manual accessibility pass not done.** Automated axe checks show zero serious/critical violations on 19 routes, but there has been no screen-reader session (VoiceOver/NVDA) and no manual zoom review (320 px reflow is automated).
-3. **Core Web Vitals field data does not exist.** Only lab measurements were taken.
-4. **Worker egress restriction is deployment-level.** It must be enforced by the hosting network policy (ADR-0005).
+ARCHMAP v1.0 (analyzer, CLI, hosted API and worker, web app) existed at the base commit. The redesign on `redesign/v2` (49 commits, about 400 files) replaced the web design with the Ledger direction the owner chose, rebuilt the workspace for legible large graphs and phones, hardened security and operations (P9), and ran a verification and fix loop (P10, P11). Analyzer output is unchanged: the 19 golden fixtures did not change.
 
-## Milestones
+## 2. Repository structure
 
-| Milestone                     | State               | Gate evidence                                                                                                                                                                                                                                            |
-| ----------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M0 Discovery & baseline       | Gate passed locally | Spec, register, ADR-0001–0005, threat model, architecture, route inventory (`docs/design/routes.md`), API contract (`docs/api/openapi.json`), retention (ADR-0005, runbook), PRD with personas, journeys and risk register (`docs/requirements/prd.md`). |
-| M1 Compatibility & foundation | Gate passed locally | Monorepo, format/lint/typecheck/test, compiler proof (TS 6.0.2), React Flow 13 + ELK proof, design tokens. CI defined, not run remotely.                                                                                                                 |
-| M2 Analysis engine            | Gate passed locally | 19 golden fixtures, determinism, evidence checks; a resolver defect was found by the real-package benchmark and fixed (fixture `directory-index`).                                                                                                       |
-| M3 CLI & MVP                  | Gate passed locally | CLI tests; installable bundle (`pnpm build:cli`) verified byte-identical to the source CLI after a clean `npm install` of the tarball.                                                                                                                   |
-| M4 Full workspace             | Gate passed locally | Workspace, insights, files, report, grouping above 400 modules, list alternative, SVG export; 104 Playwright E2E tests pass (re-run independently); search p95 33.8 ms at 1,000 nodes.                                                                   |
-| M5 Hosted ingestion           | Gate passed locally | 13 API + 16 pipeline + 23 contract tests; 7/7 real Postgres/Redis/S3 tests; live GitHub runs; worker-kill, Postgres and Redis outage drills (`docs/benchmarks/hosted.md`).                                                                               |
-| M6 Website & docs             | Gate passed locally | All §9 routes; axe: 0 serious/critical on 19 routes; no overflow at 360–1920 px; 56 screenshots in `docs/design/screenshots/`.                                                                                                                           |
-| M7 Production validation      | **Blocked**         | See verdict.                                                                                                                                                                                                                                             |
+`packages/` analyzer, compiler-adapter, contracts, graph-core, graph-schema, hosted. `apps/` cli, api, worker, web (Next 16). `fixtures/` 19 golden fixtures. `infrastructure/` compose, Dockerfiles, egress artifacts. `tests/` integration, performance, security. `docs/` spec, ADRs 0001 to 0014, design, architecture, security, benchmarks, a11y, redesign (evidence, phase reports, audit). There is no `packages/ui`; UI primitives are in `apps/web/src/components/ui`.
 
-## GitHub Actions
+## 3. Architecture decisions
 
-Run 44949900582 on `main` (2026-11-22): **all 12 jobs passed**: format, lint, typecheck; tests on ubuntu (Node 22, 24), macOS (Node 24), Windows (Node 24); integration (Postgres, Redis, S3); Docker build; E2E (Playwright, axe, memory API); CLI package; dependency audit. The first run failed only on Windows (Windows absolute paths classified as packages); fixed in `Treat Windows and backslash paths as paths, not packages`.
+ADR-0001 to ADR-0005 (v1), ADR-0006 Ledger direction (owner chose B), ADR-0007 palette and fonts, 0008 graph renderer (React Flow with ELK), 0009 animation, 0010 CSP, 0011 versions, state, data, icons (amended in P12), 0012 CLI wall-clock timeout, 0013 pathological file handling, 0014 dense overview packing. ADR-0012 to ADR-0014 await owner acceptance.
 
-## Test execution (2026-11-22, Apple M4, Node 24.11.1)
+## 4. Feature matrix
 
-| Suite                                         | Command                                                                                  | Result                                                                                                                    |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Unit, golden, CLI, API, pipeline, web logic   | `pnpm test`                                                                              | 208 passed, 7 skipped (opt-in IT)                                                                                         |
-| Real infrastructure + deployed-API smoke test | `ARCHMAP_IT=1 ARCHMAP_API_URL=http://127.0.0.1:4100 pnpm vitest run tests/integration`   | 7 passed                                                                                                                  |
-| E2E + axe (production build, memory API)      | `pnpm --filter @archmap/web test:e2e`                                                    | 104 passed, 59 opt-in skipped                                                                                             |
-| Static checks                                 | `pnpm format && pnpm lint && pnpm typecheck`                                             | pass                                                                                                                      |
-| Linux (fresh frozen-lockfile install)         | `docker build` on node:22.21.1-slim and node:24.11.1-slim: typecheck, lint, `vitest run` | 208 passed, 7 skipped on both                                                                                             |
-| Web build                                     | `pnpm --filter @archmap/web build`                                                       | pass                                                                                                                      |
-| Dependency audit                              | `pnpm audit --audit-level high`                                                          | 2026-11-22: reported clean, but `tar` 7.5.23 had advisories; fixed in Phase 9 (tar 8.1.3, overrides); clean on 2026-12-06 |
-| CLI package                                   | `pnpm build:cli` → `npm pack` → clean install → compare output                           | identical                                                                                                                 |
-| Manual browser                                | Real GitHub import → workspace → creator delete through the UI                           | pass                                                                                                                      |
+| Feature                                                              | Status             | Evidence                                                                           |
+| -------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
+| Static analysis: resolution, evidence per edge, runtime vs type-only | verified           | 19 golden fixtures, real-package benchmark                                         |
+| Cycles, hotspots, impact, package aggregation                        | verified           | `packages/graph-core` tests                                                        |
+| CLI `analyze`, JSON and Markdown, `--reproducible`, `--timeout`      | verified           | CLI tests, byte-identical packaged build                                           |
+| Hosted import, queue, worker, share link, delete, retention          | partially verified | API, pipeline, contract tests and mocked E2E; real-stack runs date from 2026-11-22 |
+| Workspace graph, ledger, search, inspector, groups, deep links       | verified           | E2E in three engines                                                               |
+| Insights, files, report, exports (JSON, Markdown, SVG)               | verified           | E2E, unit tests                                                                    |
+| Dense large-graph overview (grid, edges on demand)                   | verified           | unit and E2E (24 groups in view at 1440 by 900)                                    |
+| Marketing site, docs, privacy, security                              | partially verified | axe, E2E, written review; text not machine-checked                                 |
+| Arrow-key edge following, minimap, path tracing                      | deferred           | audit F-06                                                                         |
+| Sitemap, social images                                               | incomplete         | audit F-08                                                                         |
+| Original icon set                                                    | deferred           | audit F-07                                                                         |
 
-## Defects found and fixed during verification
+## 5. Route inventory
 
-| Defect                                                                        | Found by                         | Fix / guard                                                                  |
-| ----------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------- |
-| Directory imports (`".."`, `"./"`) unresolved (1,344 in `@aws-sdk/client-s3`) | Real-package benchmark           | Trailing-slash normalization in the resolver host; fixture `directory-index` |
-| API and worker crashed when Postgres restarted                                | Outage drill on Docker stack     | pg pool error listener; integration regression test                          |
-| Exports subpath resolution skipped (virtual `node_modules` missing)           | Golden fixture `package-exports` | `directoryExists` overlay                                                    |
-| Screen readers told edges can be deleted (React Flow default text)            | Manual browser review            | Custom `edge.a11yDescription.default`                                        |
-| Page overflowed at 320 px (WCAG 1.4.10 reflow) in list view                   | E2E width 320 added              | Long package names wrap (`overflow-wrap: anywhere`)                          |
-| Store outages returned 500 `internal`                                         | Postgres outage drill            | 503 `service_unavailable` + Retry-After; ORM cause chain classified          |
-| Dense grouped graphs laid out in 6.2 s, unreadable                            | Web benchmark                    | ELK stress layout above 150 drawn edges                                      |
+Pages: `/`, `/demo`, `/import`, `/docs`, `/docs/getting-started`, `/docs/cli`, `/docs/analysis-coverage`, `/docs/architecture`, `/docs/troubleshooting`, `/privacy`, `/security`, `/analyses/[id]`, `/analyses/[id]/insights`, `/analyses/[id]/files`, `/analyses/[id]/report` (plus the component gallery, built only with `ARCHMAP_GALLERY=1`). API: `POST /v1/analyses`, `GET` and `DELETE /v1/analyses/{id}`, `GET /v1/analyses/{id}/graph`, `/findings`, `/report`, `POST /v1/analyses/{id}/cancel`, `GET /health/live`, `/health/ready`. All pages and states are covered by axe and E2E.
 
-## Selected versions (installed, pinned in lockfile)
+## 6. Installed dependency versions
 
-| Area              | Versions                                                                                                                                                                |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Runtime / tooling | Node 24.11.1 (≥ 22.18 required), pnpm 9.15.9, TypeScript 6.0.3 (typecheck), esbuild 0.28.2, Vitest 5.1.1, ESLint 10, Prettier 3                                         |
-| Analyzer          | ts-morph 28.0.0 (bundles TypeScript 6.0.2), zod 4, commander 15                                                                                                         |
-| Web               | Next 16.4.6, React 19.3.1, @xyflow/react 13.0.2, elkjs 0.12.1, Tailwind 4.3.5, motion 14.14.0, lucide-react 1.77.0                                                      |
-| Hosted            | Fastify 5.12.8 (+ helmet 13.2.0, rate-limit 11.3.0, cookie 11.1.5), drizzle-orm 0.45.4, pg 8.23.1, BullMQ 6.7.8, ioredis 6.0.0, @aws-sdk/client-s3 3.1175.0, tar 7.5.23 |
-| Testing           | Playwright 1.65.1, @axe-core/playwright 4.14.0                                                                                                                          |
-| Containers        | node:24.11.1-slim, postgres:17.6-alpine, redis:7.4-alpine, chrislusf/seaweedfs:3.97 (MinIO images unavailable)                                                          |
+Node 24.11.1 (22.18 or newer required), pnpm 9.15.9, TypeScript 6.0.3, ts-morph 28.0.0 (analyzer stays on the TypeScript 6 line), Next 16.4.6, React 19.3.1, @xyflow/react 13.0.3, elkjs 0.12.2, Tailwind 4.3.5, lucide-react 1.77.0, motion 14.14.0 (unused), zod 4.6.7, Fastify 5.12.8, drizzle-orm 0.45.4, pg 8.23.1, BullMQ 6.7.8, ioredis 6.0.0, tar 8.1.3, Vitest 5.1.1, Playwright 1.65.1, @axe-core/playwright 4.14.0, esbuild 0.28.2, ESLint 10.15.0, Prettier 3.10.1.
 
-## Performance (lab, Apple M4)
+## 7. Model and task ownership
 
-- Analyzer: 5,000 synthetic files in 0.5 s; `@aws-sdk/client-s3` (439 files, 4,570 edges) in 229 ms, 257 MB peak RSS (`docs/benchmarks/analyzer.md`).
-- Hosted: zod (525 files) 60 s end-to-end, dominated by archive download; analysis < 1 s (`docs/benchmarks/hosted.md`).
-- Web: indexed search p95 33.8 ms at 1,000 nodes (target ≤ 150 ms); 5,000-node grouped graph first render 1.0 s, 45 MB heap (`docs/benchmarks/web.md`).
-- Not measured: Core Web Vitals in the field, throttled devices, > 5,000-node graphs, concurrent hosted load.
+Backend, analyzer, CLI, infrastructure: Opus. `apps/web` and `docs/design`: Sonnet (High). Whether Ultracode was enabled cannot be verified from inside a session. Ownership is role guidance.
 
-## Owner decisions recorded
+## 8. Test execution report (executed 2026-12-06)
 
-- 2026-11-22: license confirmed as MIT ("ARCHMAP contributors"); push to `github.com/Sendiw14/Archmap` approved; deployment: prepare only, no paid infrastructure.
+| Layer                             | Result                                                                |
+| --------------------------------- | --------------------------------------------------------------------- |
+| format, lint, typecheck           | pass                                                                  |
+| Unit and golden (`pnpm test`)     | 267 passed, 7 skipped (need infrastructure)                           |
+| E2E, Chromium, Firefox, WebKit    | **E2E**                                                               |
+| Bundle budget (`check:bundle`)    | pass                                                                  |
+| `pnpm audit --audit-level high`   | no known vulnerabilities                                              |
+| Integration, outage drills, smoke | not run for the redesign (Docker); last run 2026-11-22: 7 passed      |
+| CI                                | not run on this branch; last remote run 2026-11-22 passed all 12 jobs |
 
-## Model / ownership
+## 9. Analyzer correctness
 
-Opus 5.5 led and built the analyzer, CLI, contracts, hosted API/worker/infrastructure and documentation, and independently re-verified frontend output. Sonnet 5.5 (High) built `apps/web` (M3 demo, M4 workspace, M6 site, E2E). Ultracode state could not be verified from inside the session.
+19 golden fixtures with hand-written `expected.json`, unchanged by the redesign; output is byte-identical under `--reproducible`. Limits (what is not analyzed) are in `docs/architecture/analysis-coverage.md`. P9 added handling for files nested too deeply to parse (ADR-0013) and a CLI timeout (ADR-0012); both change behavior only for pathological input and await acceptance.
 
-## Remaining risks
+## 10. Security review
 
-- Anonymous management cookies are bearer capabilities; losing the cookie means losing delete rights until expiry.
-- Quotas key on client IP (weak behind shared NAT; requires correct `TRUST_PROXY`).
-- Dense-graph overview layout does not preserve left-to-right import direction (arrows still do).
-- CSP allows `'unsafe-inline'` scripts (Next.js bootstrap).
-- `archmap.json` demo data drifts as the repo changes; rerun `pnpm demo:data`.
+Fixed in P9 with regression tests: Markdown report injection (escaping), archive symlink plant, hosted configuration validation, the CSP eval error in Firefox, tar advisories. Verified: boundary tests in `tests/security`, hostile-name tests, sanitised SVG export, no analytics. CSP keeps `unsafe-inline` for scripts (ADR-0010, measured). Not done: egress isolation was prepared (`infrastructure/egress`) and never applied; a single file has no hard parse bound (audit F-15); SVG sanitiser fuzzing; SBOM.
 
-## Recommended next iteration
+## 11. Accessibility findings
 
-1. Keep CI green; add branch protection requiring all CI jobs.
-2. Choose hosting (frontend, API, worker containers, managed Postgres/Redis/S3), apply the egress policy, deploy, run the smoke test against it.
-3. Manual screen-reader and zoom pass; collect real-user Web Vitals.
-4. Owner decisions: npm package name for `archmap`, hosting vendor, public launch.
+axe reports no serious or critical violations on 19 routes and states in three engines. Also automated: reflow at 320 px, text spacing, forced colors, keyboard traversal (WebKit tab traversal skipped), a reduced-motion rerun of the full suite. **Not done:** any screen reader (VoiceOver, NVDA), real devices, prefers-contrast, arrow-key edge following. The manual plan is `docs/a11y/manual-test-plan.md`; no person has run it. This does not support a claim of full accessibility.
+
+## 12. Performance benchmark results (lab, Apple M4, not field data)
+
+Analyzer: 5,000 synthetic files in 0.5 s; `@aws-sdk/client-s3` (439 files, 4,570 edges) in 229 ms. Web: indexed search p95 34 ms at 1,000 nodes; 5,000-node grouped first render 1.0 s; 1.1 MB heap growth over 50 cycles. Mobile-mid lab profile (4x CPU, 1.6 Mbps, 150 ms): `/demo` LCP 0.8 s after P11, insights 2.49 s and report 2.48 s, CLS under 0.02 on the routes tested. The P10 figure of 2.79 s for the 1,000-file graph did not reproduce in P11 and its script is gone. Landing page: 14,211 px to 11,224 px at 390 px. See `docs/benchmarks` and `docs/redesign/evidence`.
+
+## 13. Deployment status
+
+**Blocked.** No hosting, DNS, TLS, credentials or paid services exist or were approved. The web image and egress policy are prepared and untested. Owner actions: choose hosting, set secrets, apply the egress policy and run `verify-egress.sh`, deploy and run the smoke test, set `NEXT_PUBLIC_SITE_URL`. Checklist: `docs/release-checklist.md`.
+
+## 14. Documentation status
+
+README (numbers and hero updated), CHANGELOG, CONTRIBUTING, SECURITY, release checklist, operations and deployment guides, THIRD_PARTY_NOTICES, 14 ADRs, API document, this report, before-after report. Link check on 2026-12-06 found no broken relative link in tracked Markdown files. `docs/design/screenshots` was regenerated.
+
+## 15. Unimplemented and deferred
+
+Deferred: keyboard edge following, minimap, path tracing (F-06); original icon set (F-07); visual-regression baselines and CI job (F-14); register evidence checker (RDX-008). Incomplete: sitemap and social images (F-08); written edge-case matrix (F-04).
+
+## 16. Outstanding bugs
+
+None known beyond the findings: Firefox axe crash about 1 in 140 runs (F-11); the privacy and security pages keep the old structure (F-09); the landing page is long on phones.
+
+## 17. Remaining risks
+
+Hosted paths have not run on a real stack since P9 (F-13). No field data (F-10). A hostile file can occupy a worker up to its job limit (F-15). Quotas key on client IP behind shared NAT. Management cookies are bearer capabilities. `archmap.json` demo data is a pinned snapshot. The audit and verification were done by the builder (F-03).
+
+## 18. Recommended next iteration
+
+1. Start the Docker stack and run integration, drills and smoke; build the web image.
+2. Run the independent verifier in a fresh session; run the manual accessibility plan with a screen reader.
+3. Push, let CI run, fix what it finds.
+4. Write the edge-case matrix; add sitemap and social images; decide on arrow-key edge following.
+5. Deploy, collect field Core Web Vitals.
+
+## Before and after
+
+Evidence: [redesign/before-after.md](redesign/before-after.md) (56 side-by-side sheets) and `docs/redesign/before/`.
+
+| Measure                                | Base (P0)                           | Now                                               |
+| -------------------------------------- | ----------------------------------- | ------------------------------------------------- |
+| Workspace canvas top at 1440 by 900    | about 247 px                        | at most 112 px (125 px on `/demo`, banner)        |
+| Large graph (1,000 files) first screen | whole graph, labels about 5 to 7 px | 24 groups fully in view, labels at least 11 px    |
+| Mobile workspace header                | title cut to "AR...", about 230 px  | full title, one row of actions, under 180 px      |
+| Landing page at 390 px                 | 14,211 px                           | 11,224 px                                         |
+| Mobile CLS on workspace and import     | 0                                   | under 0.02 (0.047 and 0.079 at P10, fixed in P11) |
+| Mobile LCP on `/demo` (lab)            | 2.89 s at P10                       | 0.8 s                                             |
+| Unit and E2E tests                     | 208 unit, 104 E2E                   | 267 unit, **E2ECOUNT** E2E across three engines   |
+
+## Owner decisions needed
+
+1. Accept or change ADR-0012 (CLI timeout), ADR-0013 (pathological files), ADR-0014 (dense overview packing).
+2. Start Docker (it launches the colima VM and pulls images) so the integration layers can run.
+3. Choose a fresh session as the independent verifier (RDX-075) and a person to run the screen-reader plan.
+4. Review the LGPL libvips and EPL elkjs licences; decide whether to remove the unused `motion` dependency (lockfile change).
+5. D3 and D8: whether to restyle Privacy, Security and Docs, and whether to cut landing sections.
+6. Push, open a pull request, merge, deploy, choose hosting and the npm package name. None of these was done or approved.
