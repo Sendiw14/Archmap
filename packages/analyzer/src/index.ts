@@ -277,7 +277,24 @@ export function analyze(rootInput: string, options: AnalyzeOptions = {}): Analyz
       return;
     }
     const p0 = performance.now();
-    const { references, unsupported, parseErrors } = extractReferences(rel, text);
+    let extracted: ReturnType<typeof extractReferences>;
+    try {
+      extracted = extractReferences(rel, text);
+    } catch (err) {
+      // Pathological nesting under the size cap overflows the stack in the parser or walker. One hostile
+      // file must not fail the whole analysis (ADR-0013); anything other than a stack overflow is a real bug.
+      if (!(err instanceof RangeError)) throw err;
+      parseMs += performance.now() - p0;
+      parseErrorFiles++;
+      diagnostics.push({
+        code: "parse-error",
+        severity: "warning",
+        message: "The file is nested too deeply to analyze; no references were extracted from it.",
+        file: rel,
+      });
+      return;
+    }
+    const { references, unsupported, parseErrors } = extracted;
     parseMs += performance.now() - p0;
     if (parseErrors.length > 0) {
       parseErrorFiles++;
