@@ -53,6 +53,7 @@ Source column: `seed` is from the master prompt, `P0` was found while building t
 
 ### Progress that does not close a gap
 
+- **G-XB-02 (Phase 9).** The Firefox content-process crash under axe recurred: "Page crashed" in `a11y.spec.ts` on `/analyses/demo-archmap/report` in the final full run (547 passed, 1 failed), then on `/analyses/demo-archmap/files?node=...` in one of two reruns of that spec alone, and passing in the other. It moves between routes, so it is an intermittent engine or axe problem, not a route defect. Not diagnosed; not hidden.
 - **G-PERF-02 and G-PERF-04 (Phase 9).** `apps/web/scripts/check-bundle-budget.mjs` with `bundle-budget.json` (prerendered routes, measured plus 5 percent; analysis routes not covered). A 50-cycle memory-growth test (`e2e/memory.spec.ts`, `PERF=1`) shows 1.1 MB heap growth, decelerating (`evidence/p9/memory.json`). Graph benchmarks above 5,000 nodes and concurrent load are not done.
 - **G-SEC-03 (Phase 9).** Egress artifacts in `infrastructure/egress/` (not applied, not verified).
 - **G-OPS-02 (Phase 9).** `infrastructure/Dockerfile.web` and compose profile `web` exist; compose config validates; the image was not built.
