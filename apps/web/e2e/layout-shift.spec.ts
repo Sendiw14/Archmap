@@ -57,3 +57,12 @@ test.describe("layout shift on a phone", () => {
     });
   }
 });
+
+test.describe("demo banner is in the server HTML (P10 defect D5)", () => {
+  test.use({ javaScriptEnabled: false });
+  test("/demo carries its banner before any script runs", async ({ page }) => {
+    await page.goto("/demo");
+    await expect(page.getByText("Real ARCHMAP analyzer output for")).toBeVisible();
+    await expect(page.getByText("Demonstration data").first()).toBeVisible();
+  });
+});

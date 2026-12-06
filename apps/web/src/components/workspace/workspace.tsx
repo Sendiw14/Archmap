@@ -485,7 +485,7 @@ export function Workspace({
       {demo && (
         <>
           <DemoBanner
-            meta={meta}
+            sample={meta.sample}
             graph={graph}
             basePath={basePath}
             actions={floatingToolbar}

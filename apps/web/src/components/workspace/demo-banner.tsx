@@ -1,21 +1,22 @@
 import Link from "next/link";
 import { ChevronDown, CircleHelp, Info, ScanSearch, Terminal } from "lucide-react";
 import type { ArchmapGraph } from "@archmap/graph-schema";
-import type { AnalysisMeta } from "../../lib/analysis-source";
+import type { DemoSample } from "../../lib/graph/samples";
 
 const ACTION =
   "inline-flex items-center gap-1.5 font-medium text-primary-strong underline underline-offset-2";
 
 /** /demo only: says the data is a committed sample and how it was made. Never hidden. */
 export function DemoBanner({
-  meta,
+  sample,
   graph,
   basePath,
   actions,
   onWalkthrough,
 }: {
-  meta: AnalysisMeta;
-  graph: ArchmapGraph;
+  sample: DemoSample | null;
+  /** Absent while the sample loads: the banner is then rendered with the same box, minus the analyzer line. */
+  graph?: ArchmapGraph;
   basePath: string;
   /** Show Walkthrough, Full workspace and Analyze here because the canvas toolbar does not carry them. */
   actions?: boolean;
@@ -29,8 +30,8 @@ export function DemoBanner({
         </span>
         <span>
           Real ARCHMAP analyzer output for{" "}
-          <strong className="font-semibold">{meta.sample?.source}</strong>.
-          <span className="max-sm:hidden"> {meta.sample?.description}</span>
+          <strong className="font-semibold">{sample?.source}</strong>.
+          <span className="max-sm:hidden"> {sample?.description}</span>
         </span>
         {actions && (
           <span className="ml-auto inline-flex items-center gap-4">
@@ -70,16 +71,19 @@ export function DemoBanner({
             ArchmapGraph schema when loaded. Command:
           </p>
           <pre className="overflow-x-auto rounded-md border border-line bg-bg px-2 py-1 text-[12px] text-ink">
-            <code>archmap analyze {meta.sample?.command.replace(/^archmap analyze /, "")}</code>
+            <code>archmap analyze {sample?.command.replace(/^archmap analyze /, "")}</code>
           </pre>
-          <p>
-            Analyzer {graph.metadata.analyzerVersion}, {graph.metadata.compilerVersion}, schema{" "}
-            {graph.metadata.schemaVersion}
-            {graph.metadata.repository.commit && (
-              <>, repository commit {graph.metadata.repository.commit.slice(0, 7)}</>
-            )}
-            . {graph.metadata.counts.filesAnalyzed} files analyzed, status {graph.metadata.status}.
-          </p>
+          {graph && (
+            <p>
+              Analyzer {graph.metadata.analyzerVersion}, {graph.metadata.compilerVersion}, schema{" "}
+              {graph.metadata.schemaVersion}
+              {graph.metadata.repository.commit && (
+                <>, repository commit {graph.metadata.repository.commit.slice(0, 7)}</>
+              )}
+              . {graph.metadata.counts.filesAnalyzed} files analyzed, status {graph.metadata.status}
+              .
+            </p>
+          )}
         </div>
       </details>
     </div>
