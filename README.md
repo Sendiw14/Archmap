@@ -14,7 +14,7 @@ Every edge points to the exact line that created it.
 
 [Quick start](#quick-start) · [Features](#features) · [CLI](#cli) · [Web app](#web-app) · [How it works](#how-it-works) · [Docs](#documentation)
 
-<img src="docs/design/screenshots/home-desktop.png" alt="ARCHMAP landing page: hero line and a real dependency graph of the ARCHMAP repository" width="900">
+<img src="docs/redesign/after/home-1440.jpg" alt="ARCHMAP landing page: hero line, a real import statement and a dependency graph of the ARCHMAP repository" width="900">
 
 </div>
 
@@ -196,12 +196,12 @@ Details: [threat model](docs/security/threat-model.md) · [SECURITY.md](SECURITY
 
 ## Quality
 
-| Check                                        | Result                                     |
-| -------------------------------------------- | ------------------------------------------ |
-| Unit, golden-fixture, API and pipeline tests | 208 passing                                |
-| End-to-end (Playwright) + axe accessibility  | 104 passing, 0 serious/critical violations |
-| Real Postgres, Redis and S3 integration      | 7 passing                                  |
-| CI                                           | Linux, macOS, Windows · Node 22 and 24     |
+| Check                                                    | Result                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------ |
+| Unit, golden-fixture, API and pipeline tests             | 267 passing, 7 skipped (need infrastructure)                       |
+| End-to-end (Playwright, Chromium, Firefox, WebKit) + axe | all passing, 0 serious/critical violations on 19 routes and states |
+| Real Postgres, Redis and S3 integration                  | 7 passing on 2026-11-22; not rerun for the redesign                |
+| CI                                                       | Linux, macOS, Windows · Node 22 and 24                             |
 
 Benchmarks (Apple M4): 5,000-file synthetic repository in 0.5 s; `@aws-sdk/client-s3` (439 files, 4,570 imports) in 229 ms; search p95 34 ms on a 1,000-module graph. See [`docs/benchmarks`](docs/benchmarks).
 

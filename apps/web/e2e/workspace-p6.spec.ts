@@ -141,3 +141,16 @@ test("mobile header keeps Share, Export, Details and Help on one row with their 
   const h = (await header.boundingBox())!.height;
   expect(h).toBeLessThan(180); // P10 measured 200 px with the buttons on two rows
 });
+
+test("mobile workspace title is shown in full, not cut to its first letters (G-UX-03, RDX-088)", async ({
+  page,
+  context,
+}) => {
+  await dismissTour(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/analyses/demo-archmap");
+  const title = page.getByRole("heading", { level: 1 }).last();
+  await expect(title).toHaveText(/ARCHMAP/);
+  const clipped = await title.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+  expect(clipped, "title text overflows its box and would be ellipsised").toBe(false);
+});

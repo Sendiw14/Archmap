@@ -1,17 +1,17 @@
-# Before and after (P0 baseline vs P10)
+# Before and after (P0 baseline vs P12)
 
-Generated 2026-12-06 from `docs/redesign/before/` (P0 baseline, commit 0eeedf8, 390 and 1440 px committed) and a fresh capture of the production build at commit 39216cc with `docs/redesign/tools/capture.mjs`. Each image is the P0 capture on the left and the P10 capture on the right, cropped to the top of the page. The other widths regenerate with the capture tool and are not committed.
+Generated 2026-12-06 from `docs/redesign/before/` (P0 baseline, commit 0eeedf8, 390 and 1440 px committed) and a fresh capture of the production build at commit b2a032b with `docs/redesign/tools/capture.mjs`. Each image is the P0 capture on the left and the P12 capture on the right, cropped to the top of the page. The other widths regenerate with the capture tool and are not committed. The 1440 px sheets are scaled to half size.
 
-Page heights at 390 px (px, P0 to P10):
+Page heights at 390 px (px, P0 to P12):
 
-| State                      | P0    | P10   |
+| State                      | P0    | P12   |
 | -------------------------- | ----- | ----- |
-| analysis-files             | 2460  | 2500  |
+| analysis-files             | 2460  | 2452  |
 | analysis-graph             | 844   | 844   |
 | analysis-graph-cycle       | 844   | 844   |
 | analysis-graph-large       | 844   | 844   |
-| analysis-insights          | 9147  | 9187  |
-| analysis-report            | 4113  | 4153  |
+| analysis-insights          | 9147  | 9139  |
+| analysis-report            | 4113  | 4105  |
 | demo                       | 844   | 844   |
 | docs                       | 2632  | 2632  |
 | docs-analysis-coverage     | 5299  | 5275  |
@@ -19,7 +19,7 @@ Page heights at 390 px (px, P0 to P10):
 | docs-cli                   | 5284  | 5399  |
 | docs-getting-started       | 3984  | 3984  |
 | docs-troubleshooting       | 8476  | 8429  |
-| home                       | 14211 | 11456 |
+| home                       | 14211 | 11224 |
 | import                     | 2953  | 2955  |
 | not-found                  | 1419  | 1419  |
 | privacy                    | 3709  | 3709  |
@@ -93,28 +93,3 @@ Page heights at 390 px (px, P0 to P10):
 - state-import-error at 390 px: ![state-import-error 390](before-after/state-import-error-390.jpg)
 - state-import-rate-limited at 390 px: ![state-import-rate-limited 390](before-after/state-import-rate-limited-390.jpg)
 - state-list-view at 390 px: ![state-list-view 390](before-after/state-list-view-390.jpg)
-
-## Lab metrics (same tool, same machine, one run per cell)
-
-| profile    | route                           | LCP ms (P0 / P10) | CLS (P0 / P10)  | JS gzip KiB (P0 / P10) |
-| ---------- | ------------------------------- | ----------------- | --------------- | ---------------------- |
-| desktop    | /                               | 132 / 80          | 0 / 0           | 337.5 / 313.8          |
-| desktop    | /demo                           | 120 / 116         | 0 / 0           | 776.8 / 753.9          |
-| desktop    | /import                         | 52 / 52           | 0.0132 / 0.0133 | 337.5 / 313.8          |
-| desktop    | /analyses/demo-archmap          | 128 / 116         | 0 / 0           | 807.3 / 785.2          |
-| desktop    | /analyses/demo-archmap/insights | 120 / 120         | 0 / 0           | 363.2 / 340.2          |
-| desktop    | /analyses/demo-archmap/report   | 112 / 108         | 0 / 0           | 370.1 / 346.8          |
-| desktop    | /analyses/demo-synthetic-1000   | 124 / 124         | 0 / 0           | 804.3 / 782.2          |
-| desktop    | /docs                           | 52 / 48           | 0 / 0           | 337.5 / 313.8          |
-| desktop    | /privacy                        | 52 / 48           | 0 / 0           | 336.5 / 312.8          |
-| mobile-mid | /                               | 824 / 832         | 0.0002 / 0.0002 | 337.5 / 313.8          |
-| mobile-mid | /demo                           | 2936 / 2888       | 0 / 0.0481      | 338.8 / 315.1          |
-| mobile-mid | /import                         | 840 / 832         | 0.0789 / 0.079  | 337.5 / 313.8          |
-| mobile-mid | /analyses/demo-archmap          | 804 / 796         | 0 / 0.0469      | 341.4 / 318.1          |
-| mobile-mid | /analyses/demo-archmap/insights | 2528 / 2492       | 0 / 0           | 237 / 212.5            |
-| mobile-mid | /analyses/demo-archmap/report   | 2544 / 2480       | 0 / 0           | 243.8 / 219.1          |
-| mobile-mid | /analyses/demo-synthetic-1000   | 2816 / 2792       | 0 / 0.0469      | 338.4 / 315.1          |
-| mobile-mid | /docs                           | 840 / 836         | 0.0006 / 0.0006 | 337.5 / 313.8          |
-| mobile-mid | /privacy                        | 828 / 828         | 0.0014 / 0.0014 | 178.9 / 153.7          |
-
-Lab proxies from `docs/redesign/tools/measure.mjs` on a production build (Apple M4, Chromium, mobile-mid = 4x CPU slowdown, 1.6 Mbps, 150 ms RTT). Not Core Web Vitals and not a Lighthouse score. Raw data: `evidence/p10/lab-metrics.json`.
