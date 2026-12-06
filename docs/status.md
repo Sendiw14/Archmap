@@ -4,7 +4,7 @@ _Rewritten 2026-12-06 at the end of the redesign (branch `redesign/v2`, base com
 
 ## 19. Verdict
 
-**Release candidate, verified locally.** Not production-ready: there is no deployment, no field performance data, no screen-reader session, no independent verifier, and the Docker-dependent test layers were not run for the redesign. The absence of defects found is not proof there are none.
+**Release candidate, verified locally.** Not production-ready: there is no deployment, no field performance data, no screen-reader session, no independent verifier, and the web image and deployment smoke have not run (integration tests and API-level drills have, on 2026-12-06). The absence of defects found is not proof there are none.
 
 ## 1. Implementation summary
 
@@ -92,11 +92,11 @@ None known beyond the findings: Firefox axe crash about 1 in 140 runs (F-11); th
 
 ## 17. Remaining risks
 
-Hosted paths have not run on a real stack since P9 (F-13). No field data (F-10). A hostile file can occupy a worker up to its job limit (F-15). Quotas key on client IP behind shared NAT. Management cookies are bearer capabilities. `archmap.json` demo data is a pinned snapshot. The audit and verification were done by the builder (F-03).
+Hosted paths ran on a real local stack only with the fixtures source after P9; live GitHub imports, the web image and the egress policy were not exercised (F-13). No field data (F-10). A hostile file can occupy a worker up to its job limit (F-15). Quotas key on client IP behind shared NAT. Management cookies are bearer capabilities. `archmap.json` demo data is a pinned snapshot. The audit and verification were done by the builder (F-03).
 
 ## 18. Recommended next iteration
 
-1. Start the Docker stack and run integration, drills and smoke; build the web image.
+1. Build the web image (retry on a faster network), run the deployment smoke and live GitHub imports; observe the UI during the drills.
 2. Run the independent verifier in a fresh session; run the manual accessibility plan with a screen reader.
 3. Push, let CI run, fix what it finds.
 4. Write the edge-case matrix; add sitemap and social images; decide on arrow-key edge following.
@@ -119,7 +119,7 @@ Evidence: [redesign/before-after.md](redesign/before-after.md) (56 side-by-side 
 ## Owner decisions needed
 
 1. Accept or change ADR-0012 (CLI timeout), ADR-0013 (pathological files), ADR-0014 (dense overview packing).
-2. Start Docker (it launches the colima VM and pulls images) so the integration layers can run.
+2. Say whether to retry the web image build and live GitHub imports (real network egress).
 3. Choose a fresh session as the independent verifier (RDX-075) and a person to run the screen-reader plan.
 4. Review the LGPL libvips and EPL elkjs licences; decide whether to remove the unused `motion` dependency (lockfile change).
 5. D3 and D8: whether to restyle Privacy, Security and Docs, and whether to cut landing sections.
