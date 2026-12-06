@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { Unpack } from "tar";
+import { extract } from "tar";
 import { HostedError } from "./ports.ts";
 
 export interface ExtractLimits {
@@ -41,7 +41,9 @@ export async function safeExtract(
   let entries = 0;
   let failure: HostedError | null = null;
 
-  const unpack = new Unpack({
+  // tar 8: extract() resolves when all file work is done; a throw from `filter` stops it and rejects.
+  await extract({
+    input: archive,
     cwd: root,
     strip: 1,
     preservePaths: false,
@@ -56,8 +58,7 @@ export async function safeExtract(
           "limit_exceeded",
           `Archive has more than ${limits.maxArchiveEntries} entries`,
         );
-        unpack.abort(failure);
-        return false;
+        throw failure;
       }
       const type = "type" in entry ? entry.type : "File";
       if (type === "SymbolicLink" || type === "Link") {
@@ -94,18 +95,11 @@ export async function safeExtract(
           "limit_exceeded",
           `Extracted source exceeds ${Math.round(limits.maxExtractedBytes / 1024 / 1024)} MiB`,
         );
-        unpack.abort(failure);
-        return false;
+        throw failure;
       }
       result.files++;
       return true;
     },
-  });
-
-  await new Promise<void>((resolve, reject) => {
-    unpack.on("close", () => resolve());
-    unpack.on("error", (err: Error) => reject(err));
-    unpack.end(archive);
   }).catch((err: unknown) => {
     if (failure) throw failure;
     throw new HostedError(
