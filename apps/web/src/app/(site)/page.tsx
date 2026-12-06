@@ -65,7 +65,7 @@ const Section = ({
     aria-labelledby={id}
     className={tone === "surface" ? "border-y border-line bg-surface" : ""}
   >
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">{children}</div>
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">{children}</div>
   </section>
 );
 
@@ -80,7 +80,7 @@ function RuledList({
   rows?: boolean;
 }) {
   return (
-    <Reveal as="div" className="mt-10">
+    <Reveal as="div" className="mt-8 sm:mt-10">
       <ul className={`grid border-t border-ink ${rows ? "gap-x-10" : ""} ${className}`}>
         {children}
       </ul>
@@ -287,7 +287,7 @@ export default async function Landing() {
             this page.
           </SectionHead>
         </Reveal>
-        <Reveal as="div" className="mt-10">
+        <Reveal as="div" className="mt-8 sm:mt-10">
           <ol className="border-t border-ink">
             {STEPS.map((s, i) => (
               <li
@@ -335,7 +335,7 @@ export default async function Landing() {
             circular import. Choose one to see the edge it produces.
           </SectionHead>
         </Reveal>
-        <Reveal className="mt-10">
+        <Reveal className="mt-8 sm:mt-10">
           <StoryShowcase data={data} />
         </Reveal>
       </Section>
@@ -352,7 +352,7 @@ export default async function Landing() {
             evidence below come from the analysis of ARCHMAP itself.
           </SectionHead>
         </Reveal>
-        <Reveal className="mt-10">
+        <Reveal className="mt-8 sm:mt-10">
           <ExploreShowcase data={data} />
         </Reveal>
       </Section>
@@ -370,7 +370,7 @@ export default async function Landing() {
             loop.
           </SectionHead>
         </Reveal>
-        <Reveal className="mt-10">
+        <Reveal className="mt-8 sm:mt-10">
           <CycleShowcase data={data} />
         </Reveal>
         <RuledList className="md:grid-cols-3">
@@ -497,7 +497,7 @@ $ pnpm archmap analyze . -f markdown
             in the tree or the graph.
           </SectionHead>
         </Reveal>
-        <Reveal className="mt-10">
+        <Reveal className="mt-8 sm:mt-10">
           <div className="hidden md:block">
             <ProductDemo data={data} />
           </div>

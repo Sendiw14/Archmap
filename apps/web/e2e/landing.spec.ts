@@ -2,6 +2,17 @@ import { expect, test } from "@playwright/test";
 import { dismissTour } from "./helpers";
 
 test.describe("landing", () => {
+  test("phone page height stays under its budget (P10 defect D8, was 14,211 px at P0)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.waitForLoadState("load");
+    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    // measured 11,224 px in Chromium after P11; the budget leaves about 3 percent for font differences
+    expect(h).toBeLessThan(11_600);
+  });
+
   test("hero states the value and leads to the demo", async ({ page, context }) => {
     await dismissTour(context);
     await page.goto("/");
