@@ -5,7 +5,7 @@ Read this first in every session. Master prompt: `ARCHMAP Master Prompt Redesign
 
 ## Current phase
 
-**P0 complete. P1 complete (register and ledger), with the caveats below. Next: P2 creative direction, ending at gate G2 (the only mandatory owner pause).**
+**P0 and P1 complete. P2 complete up to gate G2: three concepts prototyped and scored, owner choice pending. Do not start P3 until G2 is answered (or the fallback below is applied and flagged).**
 
 ## What exists
 
@@ -21,7 +21,9 @@ Read this first in every session. Master prompt: `ARCHMAP Master Prompt Redesign
 
 ## Decisions so far
 
-None that need an ADR yet. Conflict resolutions from prompt section 3 are adopted as written (new palette is an output of P2; light theme first-class;
+**G2 pending:** concepts A (Survey sheet, 35/50), B (Ledger, 43/50), C (Switchboard, own concept, 38/50). Recommendation: B, on the condition that P3 prototypes its full-size Graph view at 26 files and 1,000 nodes, borrowing C's package matrix for Insights. ADR-0006 is written once the owner answers; if no answer, the fallback is B recorded as provisional and flagged at the top of the final report.
+
+No other decision needs an ADR yet. Conflict resolutions from prompt section 3 are adopted as written (new palette is an output of P2; light theme first-class;
 TypeScript analyzer line stays on 6; no analytics; `packages/ui` only with a second consumer). They become ADRs at the moment they are acted on.
 
 ## Verified and unverified
@@ -60,6 +62,5 @@ node docs/redesign/tools/measure.mjs http://localhost:3000 docs/redesign/evidenc
 
 ## Next
 
-P2: product truth brief, at least eight primary-source references with access dates, three or more concepts prototyped on real analyzer output, scored rubric, then
-the owner picks (G2). If the owner cannot be reached, choose the highest-scoring concept that clears the veto dimensions, record ADR-0006 as provisional and flag it
-at the top of the final report.
+G2 answer, then ADR-0006 and P3 (design system and per-route specs, quality contract RDX-090). Before P3: finish the full spec reads (open item 1) and read more reference sources (research is at the minimum).
+P2 caveats: prototypes are static HTML with system fonts, hand-placed cycle layouts, no interaction, no accessibility testing; graph legibility is unproven above 8 nodes for every concept; the cartographic seed was rejected on paper only.

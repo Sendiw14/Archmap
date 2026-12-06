@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1440"><title>A progress</title><style>
+*{box-sizing:border-box;margin:0}
+body{background:#fbfaf6;color:#1b2230;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;-webkit-font-smoothing:antialiased}
+.grid{background-image:
+ linear-gradient(#d8dce3 1px,transparent 1px),linear-gradient(90deg,#d8dce3 1px,transparent 1px),
+ linear-gradient(#e9ebef 1px,transparent 1px),linear-gradient(90deg,#e9ebef 1px,transparent 1px);
+ background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px}
+.mono{font-family:ui-monospace, 'SF Mono', Menlo, monospace}
+.cap{font:600 11px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#4a5568}
+.btn{font:500 14px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;border:1.5px solid #1b2230;padding:12px 16px;background:#1b2230;color:#fff;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:#1b2230}
+.titleblock{border:1.5px solid #1b2230;background:#fbfaf6;font-size:11px;display:grid;grid-template-columns:1fr 1fr}
+.titleblock div{padding:6px 8px;border-top:1px solid #1b2230}
+.titleblock div:nth-child(-n+2){border-top:0}
+.titleblock div:nth-child(odd){border-right:1px solid #1b2230}
+.titleblock b{display:block;font:600 9px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;letter-spacing:.12em;color:#4a5568;margin-bottom:3px;text-transform:uppercase}
+</style></head><body>
+  <div class="grid" style="min-height:900px;position:relative">
+    <header style="height:44px;display:flex;align-items:center;padding:0 16px;border-bottom:1.5px solid #1b2230;background:#fbfaf6"><span style="font:600 13px 'Helvetica Neue', Helvetica, Arial, sans-serif;letter-spacing:.2em">ARCHMAP</span><span style="margin:0 16px;color:#6b7280">/</span><span style="font-size:14px;font-weight:500">mock-owner/mock-repo</span></header>
+    <div style="position:absolute;left:120px;right:120px;top:120px;bottom:80px;border:1.5px solid #1b2230;background:#fbfaf6">
+      <div style="position:absolute;inset:6px;border:.75px solid #1b2230"></div>
+      <div style="padding:48px 56px;max-width:640px">
+        <div class="cap">Sheet 1 of 4 / Not yet drawn</div>
+        <h1 style="font:500 40px/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif;letter-spacing:-.02em;margin:16px 0">Analyzing mock-owner/mock-repo</h1>
+        <p style="font-size:16px;line-height:1.55;color:#2d3748;margin-bottom:32px">The repository archive has been downloaded. ARCHMAP is reading each file and resolving its imports. The drawing appears when the analysis is saved.</p>
+        <div style="display:grid;grid-template-columns:44px 1fr 120px;align-items:center;padding:16px 0;border-top:1.5px solid #1b2230;">
+      <span class="mono" style="font-size:13px">01</span>
+      <span style="font:500 18px 'Helvetica Neue', Helvetica, Arial, sans-serif">Queued</span>
+      <span class="cap" style="text-align:right;">Done</span></div><div style="display:grid;grid-template-columns:44px 1fr 120px;align-items:center;padding:16px 0;border-top:1px solid #d8dce3;">
+      <span class="mono" style="font-size:13px">02</span>
+      <span style="font:500 18px 'Helvetica Neue', Helvetica, Arial, sans-serif">Fetching</span>
+      <span class="cap" style="text-align:right;">Done</span></div><div style="display:grid;grid-template-columns:44px 1fr 120px;align-items:center;padding:16px 0;border-top:1px solid #d8dce3;">
+      <span class="mono" style="font-size:13px">03</span>
+      <span style="font:600 18px 'Helvetica Neue', Helvetica, Arial, sans-serif">Analyzing</span>
+      <span class="cap" style="text-align:right;color:#c2410c">In progress</span></div><div style="display:grid;grid-template-columns:44px 1fr 120px;align-items:center;padding:16px 0;border-top:1px solid #d8dce3;opacity:.5">
+      <span class="mono" style="font-size:13px">04</span>
+      <span style="font:500 18px 'Helvetica Neue', Helvetica, Arial, sans-serif">Persisting</span>
+      <span class="cap" style="text-align:right;">Waiting</span></div>
+        <div style="margin-top:32px;display:flex;gap:12px;align-items:center"><a class="btn ghost">Cancel analysis</a><span class="mono" style="font-size:13px;color:#4a5568">Elapsed 0:14</span></div>
+      </div>
+      <div class="titleblock" style="position:absolute;right:18px;bottom:18px;width:260px"><div><b>Repository</b>mock-repo</div><div><b>Status</b>analyzing</div><div><b>Ref</b>default branch</div><div><b>Kept for</b>24 hours</div></div>
+    </div>
+  </div></body></html>

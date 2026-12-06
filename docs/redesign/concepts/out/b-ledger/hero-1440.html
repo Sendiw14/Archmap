@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1440"><title>B hero</title><style>
+*{box-sizing:border-box;margin:0}
+body{background:#fffdf8;color:#16130f;font-family:'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:ui-monospace, 'SF Mono', Menlo, monospace}
+.sc{font:600 11px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6a6358}
+.code{font-family:ui-monospace, 'SF Mono', Menlo, monospace;background:#f4efe4;padding:10px 12px;border-left:3px solid #16130f;white-space:pre-wrap;word-break:break-word}
+.tag{font:600 10.5px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;letter-spacing:.1em;text-transform:uppercase;border:1px solid #16130f;padding:3px 6px}
+.btn{font:500 14px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;padding:13px 18px;background:#16130f;color:#fffdf8;display:inline-block}
+.btn.ghost{background:none;color:#16130f;border:1px solid #16130f}
+</style></head><body>
+  <div style="min-height:900px">
+    <header style="height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:2px solid #16130f">
+  <div style="display:flex;align-items:baseline;gap:14px"><span style="font:700 15px 'Helvetica Neue', Helvetica, Arial, sans-serif;letter-spacing:.22em">ARCHMAP</span><span class="sc">A ledger of imports</span></div><nav style="display:flex;gap:26px;font:14px 'Helvetica Neue', Helvetica, Arial, sans-serif"><span>Demo</span><span>Import</span><span>Docs</span><span>Privacy</span><span>Security</span></nav></header>
+    <main style="display:grid;grid-template-columns:1fr 220px;gap:56px;padding:56px 40px 0 40px">
+      <section>
+        <div class="sc" style="color:#a8281d">Static dependency analysis for JavaScript and TypeScript</div>
+        <h1 style="font:400 76px/1.0 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;letter-spacing:-.02em;margin:20px 0 28px;max-width:900px">The source line is the evidence.</h1>
+        <div class="code" style="font-size:25px;line-height:1.35;border-left-width:4px;max-width:960px">import { ArchmapGraph } from &quot;@archmap/graph-schema&quot;;</div>
+        <div class="mono" style="margin-top:10px;font-size:13px;color:#6a6358"><span style="color:#a8281d">1</span>&nbsp; apps/cli/src/cli.test.ts:6:1 &nbsp;imports&nbsp; packages/graph-schema/src/index.ts</div>
+        <p style="font-size:21px;line-height:1.5;margin-top:36px;max-width:660px">ARCHMAP reads JavaScript and TypeScript and records every import as an entry: who imports whom, how, and the exact line. The graph is drawn from the ledger. Nothing is inferred.</p>
+        <div style="margin-top:28px;display:flex;gap:12px"><span class="btn">Open the demo</span><span class="btn ghost">Analyze a repository</span></div>
+        <div style="margin-top:56px;max-width:960px">
+          <div style="display:grid;grid-template-columns:36px 1fr 1fr 84px 96px;gap:16px;padding-bottom:8px;border-bottom:2px solid #16130f"><span class="sc">No.</span><span class="sc">Importer</span><span class="sc">Imported</span><span class="sc">Kind</span><span class="sc">Line:col</span></div>
+          <div style="display:grid;grid-template-columns:36px 1fr 1fr 84px 96px;gap:16px;padding:13px 0;border-top:1px solid #d9d3c7;align-items:baseline">
+      <span class="mono" style="font-size:12px;color:#6a6358">1</span>
+      <span class="mono" style="font-size:13px">apps/cli/src/cli.test.ts</span>
+      <span class="mono" style="font-size:13px">packages/graph-schema/src/index.ts</span>
+      <span style="font-size:13px;font-style:normal">runtime</span>
+      <span class="mono" style="font-size:12px;color:#6a6358">6:1</span></div><div style="display:grid;grid-template-columns:36px 1fr 1fr 84px 96px;gap:16px;padding:13px 0;border-top:1px solid #d9d3c7;align-items:baseline">
+      <span class="mono" style="font-size:12px;color:#6a6358">2</span>
+      <span class="mono" style="font-size:13px">apps/cli/src/main.ts</span>
+      <span class="mono" style="font-size:13px">apps/cli/src/report.ts</span>
+      <span style="font-size:13px;font-style:normal">runtime</span>
+      <span class="mono" style="font-size:12px;color:#6a6358">6:1</span></div><div style="display:grid;grid-template-columns:36px 1fr 1fr 84px 96px;gap:16px;padding:13px 0;border-top:1px solid #d9d3c7;align-items:baseline">
+      <span class="mono" style="font-size:12px;color:#6a6358">3</span>
+      <span class="mono" style="font-size:13px">apps/cli/src/main.ts</span>
+      <span class="mono" style="font-size:13px">packages/analyzer/src/index.ts</span>
+      <span style="font-size:13px;font-style:normal">runtime</span>
+      <span class="mono" style="font-size:12px;color:#6a6358">4:1</span></div><div style="display:grid;grid-template-columns:36px 1fr 1fr 84px 96px;gap:16px;padding:13px 0;border-top:1px solid #d9d3c7;align-items:baseline">
+      <span class="mono" style="font-size:12px;color:#6a6358">4</span>
+      <span class="mono" style="font-size:13px">apps/cli/src/main.ts</span>
+      <span class="mono" style="font-size:13px">packages/graph-schema/src/index.ts</span>
+      <span style="font-size:13px;font-style:normal">runtime</span>
+      <span class="mono" style="font-size:12px;color:#6a6358">5:1</span></div><div style="display:grid;grid-template-columns:36px 1fr 1fr 84px 96px;gap:16px;padding:13px 0;border-top:1px solid #d9d3c7;align-items:baseline">
+      <span class="mono" style="font-size:12px;color:#6a6358">5</span>
+      <span class="mono" style="font-size:13px">apps/cli/src/report.ts</span>
+      <span class="mono" style="font-size:13px">packages/graph-core/src/index.ts</span>
+      <span style="font-size:13px;font-style:normal">runtime</span>
+      <span class="mono" style="font-size:12px;color:#6a6358">1:1</span></div><div style="display:grid;grid-template-columns:36px 1fr 1fr 84px 96px;gap:16px;padding:13px 0;border-top:1px solid #d9d3c7;align-items:baseline">
+      <span class="mono" style="font-size:12px;color:#6a6358">6</span>
+      <span class="mono" style="font-size:13px">apps/cli/src/report.ts</span>
+      <span class="mono" style="font-size:13px">packages/graph-schema/src/index.ts</span>
+      <span style="font-size:13px;font-style:italic">type-only</span>
+      <span class="mono" style="font-size:12px;color:#6a6358">2:1</span></div>
+          <div class="sc" style="margin-top:12px">Entries from this repository, analyzed at commit 509555b</div>
+        </div>
+      </section>
+      <aside style="padding-top:8px"><div class="sc" style="margin-bottom:12px">Margin / packages</div><svg width="180" height="252"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#16130f"/></marker></defs><line x1="90" y1="50" x2="90" y2="75" stroke="#16130f" stroke-width="1.2"  marker-end="url(#m)"/><line x1="90" y1="112" x2="90" y2="137" stroke="#16130f" stroke-width="1.2"  marker-end="url(#m)"/><line x1="90" y1="174" x2="90" y2="199" stroke="#16130f" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#m)"/><g><rect x="6" y="16" width="168" height="34" fill="#fffdf8" stroke="#16130f"/><text x="16" y="37" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" fill="#16130f">cli</text></g><g><rect x="6" y="78" width="168" height="34" fill="#fffdf8" stroke="#16130f"/><text x="16" y="99" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" fill="#16130f">analyzer</text></g><g><rect x="6" y="140" width="168" height="34" fill="#fffdf8" stroke="#16130f"/><text x="16" y="161" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" fill="#16130f">graph-core</text></g><g><rect x="6" y="202" width="168" height="34" fill="#fffdf8" stroke="#16130f"/><text x="16" y="223" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" fill="#16130f">graph-schema</text></g></svg><p style="font-size:13px;line-height:1.45;color:#6a6358;margin-top:10px">Importer above, imported below. Dashed: type-only.</p></aside>
+    </main>
+  </div></body></html>
