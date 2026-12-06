@@ -173,11 +173,11 @@ function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
             className="am-btn"
           />
           <Link href={`${base}/report#exports`} className="am-btn">
-            <FileDown size={16} aria-hidden="true" /> Export
+            <FileDown size={16} aria-hidden="true" /> <span className="max-sm:sr-only">Export</span>
           </Link>
           <details className="group relative">
             <summary className="am-btn cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-              <Info size={16} aria-hidden="true" /> Details
+              <Info size={16} aria-hidden="true" /> <span className="max-sm:sr-only">Details</span>
             </summary>
             <dl className="absolute right-0 top-full z-30 mt-1 grid w-[19rem] max-w-[calc(100vw-2rem)] grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 rounded-xl border border-line bg-bg p-3 text-[13px] shadow-lg">
               <dt className="text-muted">Status</dt>
@@ -213,7 +213,7 @@ function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
             </dl>
           </details>
           <button type="button" className="am-btn" onClick={() => setHelp(true)}>
-            <CircleHelp size={16} aria-hidden="true" /> Help
+            <CircleHelp size={16} aria-hidden="true" /> <span className="max-sm:sr-only">Help</span>
           </button>
           {canManage && running && <CancelButton />}
           {canManage && (

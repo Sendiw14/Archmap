@@ -113,3 +113,31 @@ test.describe("default view of a large graph (P10 defect D1)", () => {
     expect(inView).toBeGreaterThanOrEqual(12);
   });
 });
+
+test("mobile header keeps Share, Export, Details and Help on one row with their names (P10 defect D2)", async ({
+  page,
+  context,
+}) => {
+  await dismissTour(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/analyses/demo-archmap");
+  const header = page
+    .locator("header")
+    .filter({ has: page.getByRole("heading", { level: 1 }) })
+    .last();
+  const controls = [
+    header.getByRole("button", { name: "Share" }),
+    header.getByRole("link", { name: "Export" }),
+    header.locator("summary"),
+    header.getByRole("button", { name: "Help" }),
+  ];
+  const tops: number[] = [];
+  for (const c of controls) {
+    const box = (await c.boundingBox())!;
+    tops.push(Math.round(box.y));
+    expect(box.height).toBeGreaterThanOrEqual(40);
+  }
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(2);
+  const h = (await header.boundingBox())!.height;
+  expect(h).toBeLessThan(180); // P10 measured 200 px with the buttons on two rows
+});
