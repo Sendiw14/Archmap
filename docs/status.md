@@ -1,6 +1,6 @@
 # Development status and release-readiness report
 
-_Last updated: 2026-11-22. Format follows spec §23. "Verified" means an executed test or recorded run; everything else is labelled._
+_Last updated: 2026-12-06 (redesign branch `redesign/v2`; per-phase state is in `docs/redesign/STATE.md`). Sections below the verdict describe the 2026-11-22 baseline unless dated otherwise. Format follows spec §23. "Verified" means an executed test or recorded run; everything else is labelled._
 
 ## Verdict
 
@@ -32,17 +32,17 @@ Run 44949900582 on `main` (2026-11-22): **all 12 jobs passed**: format, lint, ty
 
 ## Test execution (2026-11-22, Apple M4, Node 24.11.1)
 
-| Suite                                         | Command                                                                                  | Result                            |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------- |
-| Unit, golden, CLI, API, pipeline, web logic   | `pnpm test`                                                                              | 208 passed, 7 skipped (opt-in IT) |
-| Real infrastructure + deployed-API smoke test | `ARCHMAP_IT=1 ARCHMAP_API_URL=http://127.0.0.1:4100 pnpm vitest run tests/integration`   | 7 passed                          |
-| E2E + axe (production build, memory API)      | `pnpm --filter @archmap/web test:e2e`                                                    | 104 passed, 59 opt-in skipped     |
-| Static checks                                 | `pnpm format && pnpm lint && pnpm typecheck`                                             | pass                              |
-| Linux (fresh frozen-lockfile install)         | `docker build` on node:22.21.1-slim and node:24.11.1-slim: typecheck, lint, `vitest run` | 208 passed, 7 skipped on both     |
-| Web build                                     | `pnpm --filter @archmap/web build`                                                       | pass                              |
-| Dependency audit                              | `pnpm audit --audit-level high`                                                          | no known vulnerabilities          |
-| CLI package                                   | `pnpm build:cli` → `npm pack` → clean install → compare output                           | identical                         |
-| Manual browser                                | Real GitHub import → workspace → creator delete through the UI                           | pass                              |
+| Suite                                         | Command                                                                                  | Result                                                                                                                    |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Unit, golden, CLI, API, pipeline, web logic   | `pnpm test`                                                                              | 208 passed, 7 skipped (opt-in IT)                                                                                         |
+| Real infrastructure + deployed-API smoke test | `ARCHMAP_IT=1 ARCHMAP_API_URL=http://127.0.0.1:4100 pnpm vitest run tests/integration`   | 7 passed                                                                                                                  |
+| E2E + axe (production build, memory API)      | `pnpm --filter @archmap/web test:e2e`                                                    | 104 passed, 59 opt-in skipped                                                                                             |
+| Static checks                                 | `pnpm format && pnpm lint && pnpm typecheck`                                             | pass                                                                                                                      |
+| Linux (fresh frozen-lockfile install)         | `docker build` on node:22.21.1-slim and node:24.11.1-slim: typecheck, lint, `vitest run` | 208 passed, 7 skipped on both                                                                                             |
+| Web build                                     | `pnpm --filter @archmap/web build`                                                       | pass                                                                                                                      |
+| Dependency audit                              | `pnpm audit --audit-level high`                                                          | 2026-11-22: reported clean, but `tar` 7.5.23 had advisories; fixed in Phase 9 (tar 8.1.3, overrides); clean on 2026-12-06 |
+| CLI package                                   | `pnpm build:cli` → `npm pack` → clean install → compare output                           | identical                                                                                                                 |
+| Manual browser                                | Real GitHub import → workspace → creator delete through the UI                           | pass                                                                                                                      |
 
 ## Defects found and fixed during verification
 

@@ -30,7 +30,7 @@ Node ≥ 22.18 (runs TypeScript sources via native type stripping; erasable synt
 
 ## Ownership (spec §16)
 
-Backend/analyzer/CLI/infra: Opus. `apps/web`, `packages/ui`, `docs/design`: Sonnet (High). Shared files (lockfile, CI, spec) need coordination.
+Backend/analyzer/CLI/infra: Opus. `apps/web`, `docs/design`: Sonnet (High). There is no `packages/ui`; UI primitives live in `apps/web/src/components/ui`. Shared files (lockfile, CI, spec) need coordination.
 
 ## Adding analyzer behavior
 
