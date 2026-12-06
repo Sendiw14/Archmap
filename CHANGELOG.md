@@ -24,7 +24,7 @@ All notable changes. Dates are 2026. The analyzer and graph schema (`SCHEMA_VERS
 
 - The web app no longer triggers a CSP `eval` violation in Firefox: zod's parser compiler is turned off (G-XB-03).
 - Dense grouped overviews of large graphs open as a packed grid with many groups in view (ADR-0014); edges appear when a module is selected.
-- On phones the workspace header actions fit one row, the workspace placeholder keeps its height, and the import page shows the service-health notice below the form, so the page no longer shifts while loading.
+- On phones the workspace header actions fit one row, the workspace placeholder keeps its height, and the import page shows the service-health notice below the form, so the page no longer shifts while loading. The demonstration banner is part of the server HTML.
 
 ### Known limits
 

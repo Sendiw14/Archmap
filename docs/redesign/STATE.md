@@ -5,7 +5,7 @@ Read this first in every session. Master prompt: `ARCHMAP Master Prompt Redesign
 
 ## Current phase
 
-**P0 to P8 complete; P9 (hardening) done as far as the repository allows, see [p9](phase-reports/p9.md); P10 (verification sweep) partly run, see [p10](phase-reports/p10.md); P11 (fix loop) done for D1, D2, D4, D6 in part, see [p11](phase-reports/p11.md); D3, D5 and D8 wait for the owner (reports: [p3](phase-reports/p3.md), [p4](phase-reports/p4.md), [p5](phase-reports/p5.md), [p6](phase-reports/p6.md), [p7](phase-reports/p7.md), [p8](phase-reports/p8.md)). Gate G2 answered 2026-12-06: owner chose B (Ledger), ADR-0006 accepted with Amendment 1. P12 (final audit) only on the owner's go.**
+**P0 to P8 complete; P9 (hardening) done as far as the repository allows, see [p9](phase-reports/p9.md); P10 (verification sweep) partly run, see [p10](phase-reports/p10.md); P11 (fix loop) done for D1, D2, D4, D5, D8 (small) and D6 in part; D3 left on purpose, see [p11](phase-reports/p11.md) (reports: [p3](phase-reports/p3.md), [p4](phase-reports/p4.md), [p5](phase-reports/p5.md), [p6](phase-reports/p6.md), [p7](phase-reports/p7.md), [p8](phase-reports/p8.md)). Gate G2 answered 2026-12-06: owner chose B (Ledger), ADR-0006 accepted with Amendment 1. P12 (final audit) only on the owner's go.**
 
 ## What exists
 
@@ -37,7 +37,7 @@ TypeScript analyzer line stays on 6; no analytics; `packages/ui` only with a sec
 
 ## Verified and unverified
 
-Verified here (executed, 2026-12-06, end of P11: format, lint, typecheck, 267 unit and golden tests, 557 E2E passed across three engines, bundle budget; the P8 list that follows is older and still true): format, lint, typecheck, 219 unit and golden tests (7 skipped need infrastructure), web production build, 488 E2E tests passing
+Verified here (executed, 2026-12-06, end of P11: format, lint, typecheck, 267 unit and golden tests, 563 E2E passed across three engines, bundle budget; the P8 list that follows is older and still true): format, lint, typecheck, 219 unit and golden tests (7 skipped need infrastructure), web production build, 488 E2E tests passing
 across Chromium, Firefox and WebKit, 0 failed (one unexplained WebKit failure in `hosted.spec.ts` in a partial run, not reproduced) (the P6 Firefox axe load flake did not recur; still undiagnosed; 1 `fixme` left, G-XB-02), 3 perf tests, lab metrics (unchanged by the
 palette and font change), per-route JavaScript size, 196 screenshots (baseline), `pnpm audit` (baseline), license list (baseline), gallery absent from a normal build.
 
