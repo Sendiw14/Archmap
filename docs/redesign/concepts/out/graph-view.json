@@ -1,0 +1,38 @@
+[
+  {
+    "file": "graph-view-archmap",
+    "layout": "1400x857",
+    "fit": 0.8,
+    "scale": 0.917,
+    "algorithm": "layered",
+    "nodes": 26,
+    "renderedPx": {
+      "primaryMin": 11.916614172953008,
+      "secondaryMin": 10.999943322609312
+    }
+  },
+  {
+    "file": "graph-view-1000",
+    "nodes": 39,
+    "edges": 547,
+    "inView": 32,
+    "scale": 0.917,
+    "algorithm": "stress",
+    "renderedPx": {
+      "primaryMin": 11.916614172953008,
+      "secondaryMin": 10.999943322609312
+    }
+  },
+  {
+    "file": "graph-view-1000-focus",
+    "nodes": 39,
+    "edges": 37,
+    "inView": 32,
+    "scale": 0.917,
+    "algorithm": "stress",
+    "renderedPx": {
+      "primaryMin": 11.916614172953008,
+      "secondaryMin": 10.999943322609312
+    }
+  }
+]

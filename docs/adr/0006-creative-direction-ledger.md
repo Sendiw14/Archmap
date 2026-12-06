@@ -24,3 +24,13 @@ Status: Accepted (2026-12-06), by the owner at gate G2. Not provisional. Two con
 - The Ledger leans on text and DOM, so accessibility, performance and responsive reflow are expected to be cheaper than for the other concepts. That is a prediction from static prototypes, not a measurement.
 - The Graph view remains the main risk: graph legibility above 8 nodes is unproven for every concept.
 - Research is thin on visual evidence (eight sources, two text only). More sources are read before type and color decisions in Phase 3.
+
+## Amendment 1: outcome of condition 1 (2026-12-06)
+
+Evidence: [graph-view-condition.md](../redesign/graph-view-condition.md).
+
+- At the product's own graph (26 nodes, of which 14 are files) the Ledger Graph view passes the 11 px label minimum when default zoom is the larger of fit-all and a 0.917 floor, with edge dimming on selection.
+- At 1,000 files the whole-graph canvas is not legible with every edge drawn. The cause is edge density (547 edges among 39 grouped items, laid out by the app's stress layout), not the visual treatment. **The stated fallback to A's drafting treatment would not fix it, so it is not applied.**
+- Decision for P3: the Ledger identity stands for the whole workspace. Above the aggregation threshold the canvas draws edges on demand (selection, hover, cycle and impact paths) over a labeled node field, and the ledger or list is the primary path for exact work. A's numbered balloon on a selected edge is adopted for the selection cue.
+- Still unproven: edges on demand at 5,000 or more files, in a browser under pan and zoom, at 2x density, and on real repositories. These go to the P4 spike and the quality contract (RDX-090).
+- Condition 2 (Ledger table at hundreds of rows, keyboard and screen reader) remains open.

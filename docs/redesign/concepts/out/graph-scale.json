@@ -1,0 +1,72 @@
+{
+  "canvas": {
+    "w": 1120,
+    "h": 788
+  },
+  "basePx": 13,
+  "minPx": 11,
+  "node": {
+    "width": 188,
+    "height": 44,
+    "layerSpacing": 72
+  },
+  "hub": "file:packages/pkg-01/src/feature-01/module-0126.ts",
+  "rows": [
+    {
+      "name": "ARCHMAP demo, all 26 nodes (14 files, 5 external, 7 built-in)",
+      "algorithm": "layered",
+      "nodes": 26,
+      "edges": 47,
+      "layoutW": 1592,
+      "layoutH": 882,
+      "fitScale": 0.704,
+      "labelPxAtFit": 9.1,
+      "passAtFit": false,
+      "layoutMsNode": 63
+    },
+    {
+      "name": "Synthetic 1,000 files: package overview (every package collapsed)",
+      "algorithm": "layered",
+      "nodes": 10,
+      "edges": 44,
+      "layoutW": 2412,
+      "layoutH": 322,
+      "fitScale": 0.464,
+      "labelPxAtFit": 6,
+      "passAtFit": false,
+      "layoutMsNode": 30
+    },
+    {
+      "name": "Synthetic 1,000 files: neighborhood of the busiest file",
+      "algorithm": "layered",
+      "nodes": 17,
+      "edges": 23,
+      "layoutW": 984,
+      "layoutH": 575,
+      "fitScale": 1,
+      "labelPxAtFit": 13,
+      "passAtFit": true,
+      "layoutMsNode": 14
+    },
+    {
+      "name": "Synthetic 1,000 files: directory groups, initial frontier",
+      "algorithm": "stress",
+      "nodes": 39,
+      "edges": 547,
+      "layoutW": 1261,
+      "layoutH": 1045,
+      "fitScale": 0.754,
+      "labelPxAtFit": 9.8,
+      "passAtFit": false,
+      "layoutMsNode": 140
+    },
+    {
+      "name": "Synthetic 1,000 files ungrouped: area lower bound, no layout run",
+      "nodes": 1046,
+      "edges": 3412,
+      "fitScale": 0.222,
+      "labelPxAtFit": 2.9,
+      "passAtFit": false
+    }
+  ]
+}
