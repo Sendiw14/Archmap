@@ -169,3 +169,25 @@ test("warns when the hosted service is unreachable, without blocking the page", 
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "demo" }).first()).toBeVisible();
 });
+
+test("import validation does not trigger a CSP eval violation (G-XB-03)", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (m) => {
+    if (/eval|Content-Security-Policy/i.test(m.text())) violations.push(m.text());
+  });
+  page.on("pageerror", (e) => {
+    if (/eval|Content-Security-Policy/i.test(e.message)) violations.push(e.message);
+  });
+  await page.route("**/health/ready", (route) => json(route, 200, { status: "ok" }));
+  await page.goto("/import");
+  await page
+    .getByRole("textbox", { name: /repository/i })
+    .first()
+    .fill("not a repository");
+  await page
+    .getByRole("button", { name: /analy[sz]e/i })
+    .first()
+    .click();
+  await page.waitForTimeout(500);
+  expect(violations).toEqual([]);
+});
