@@ -18,6 +18,7 @@ import type { AnalysisSummary, ErrorCode } from "@archmap/contracts";
 import { ERROR_COPY, copyForError, type ErrorCopy } from "../../lib/api/errors";
 import { PHASES, PHASE_LABEL, isPhase } from "../../lib/api/poll";
 import { formatDateTime, relativeTime } from "../../lib/format";
+import { Dialog } from "../ui/dialog";
 import { Skeleton, StateCard } from "../ui/primitives";
 import { useAnalysis } from "./provider";
 
@@ -54,11 +55,17 @@ export function RecoveryActions({
           Import a repository
         </Link>
       )}
-      {(copy.action === "retry" || copy.action === "wait") && onRetry && (
-        <button type="button" className={primary} onClick={onRetry}>
-          <RefreshCcw size={16} aria-hidden="true" /> {copy.actionLabel}
-        </button>
-      )}
+      {(copy.action === "retry" || copy.action === "wait") &&
+        (onRetry ? (
+          <button type="button" className={primary} onClick={onRetry}>
+            <RefreshCcw size={16} aria-hidden="true" /> {copy.actionLabel}
+          </button>
+        ) : (
+          // a finished job cannot be re-polled; trying again means submitting it again
+          <Link href={href} className={primary}>
+            <RefreshCcw size={16} aria-hidden="true" /> {copy.actionLabel}
+          </Link>
+        ))}
       <Link href="/demo" className="am-btn">
         Explore the demo
       </Link>
@@ -100,8 +107,59 @@ function useTick(ms: number) {
   }, [ms]);
 }
 
+/** Cancel asks first and says what will happen (prompt section 8, management workflows). */
+export function CancelButton() {
+  const { cancel, busy } = useAnalysis();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="am-btn"
+        onClick={() => setOpen(true)}
+        disabled={busy !== null}
+      >
+        <Ban size={16} aria-hidden="true" /> {busy === "cancel" ? "Cancelling…" : "Cancel analysis"}
+      </button>
+      {open && (
+        <Dialog
+          title="Cancel this analysis?"
+          onClose={() => setOpen(false)}
+          footer={
+            <>
+              <button
+                type="button"
+                className="am-btn"
+                onClick={() => setOpen(false)}
+                data-autofocus
+              >
+                Keep it running
+              </button>
+              <button
+                type="button"
+                className="am-btn am-btn-primary"
+                onClick={async () => {
+                  setOpen(false);
+                  await cancel();
+                }}
+              >
+                Cancel analysis
+              </button>
+            </>
+          }
+        >
+          <p>
+            The analysis stops and cannot be resumed. Nothing is saved, and anyone with the link
+            will see that it was cancelled. You can analyze the repository again afterwards.
+          </p>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
 export function PendingScreen({ summary, stale }: { summary: AnalysisSummary; stale: boolean }) {
-  const { canManage, cancel, busy } = useAnalysis();
+  const { canManage } = useAnalysis();
   useTick(15_000);
   const current = isPhase(summary.status) ? PHASES.indexOf(summary.status) : 0;
   return (
@@ -173,12 +231,7 @@ export function PendingScreen({ summary, stale }: { summary: AnalysisSummary; st
           {stale && " The last check failed; retrying."}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          {canManage && (
-            <button type="button" className="am-btn" onClick={cancel} disabled={busy !== null}>
-              <Ban size={16} aria-hidden="true" />{" "}
-              {busy === "cancel" ? "Cancelling…" : "Cancel analysis"}
-            </button>
-          )}
+          {canManage && <CancelButton />}
           <Link href="/demo" className="am-btn">
             Explore the demo meanwhile
           </Link>

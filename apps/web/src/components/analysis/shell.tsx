@@ -3,14 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Ban, CircleHelp, FileDown, Info } from "lucide-react";
+import { CircleHelp, FileDown, Info } from "lucide-react";
 import { Badge } from "../ui/primitives";
 import { CopyButton } from "../ui/copy-button";
 import { Dialog } from "../ui/dialog";
-import { formatDateTime, relativeTime, shortSha } from "../../lib/format";
+import { DEFAULT_LIMITS } from "@archmap/contracts";
+import { formatDateTime, formatHours, relativeTime, shortSha } from "../../lib/format";
 import type { AnalysisMeta } from "../../lib/analysis-source";
 import { AnalysisProvider, useAnalysis } from "./provider";
 import {
+  CancelButton,
   CancelledScreen,
   DeleteIcon,
   ErrorScreen,
@@ -85,7 +87,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 }
 
 function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
-  const { id, canManage, cancel, remove, busy } = useAnalysis();
+  const { id, canManage, remove, busy } = useAnalysis();
   const pathname = usePathname();
   const [help, setHelp] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -213,11 +215,7 @@ function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
           <button type="button" className="am-btn" onClick={() => setHelp(true)}>
             <CircleHelp size={16} aria-hidden="true" /> Help
           </button>
-          {canManage && running && (
-            <button type="button" className="am-btn" onClick={cancel} disabled={busy !== null}>
-              <Ban size={16} aria-hidden="true" /> Cancel
-            </button>
-          )}
+          {canManage && running && <CancelButton />}
           {canManage && (
             <button
               type="button"
@@ -262,7 +260,9 @@ function AnalysisHeader({ meta }: { meta: AnalysisMeta }) {
         >
           <p>
             The graph and its shareable link stop working immediately, for everyone who has the
-            link. This cannot be undone.
+            link. This cannot be undone. Only this browser can delete it: if its session ends first,
+            the analysis stays available until it is deleted automatically after{" "}
+            {formatHours(DEFAULT_LIMITS.retentionHours)}.
           </p>
         </Dialog>
       )}

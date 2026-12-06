@@ -234,13 +234,13 @@ export function ImportForm() {
                 {failure.copy.actionLabel}
               </button>
             )}
-            {failure.copy.action === "edit" && (
+            {(failure.copy.action === "edit" || failure.copy.action === "none") && (
               <button
                 type="button"
                 className="am-btn am-btn-sm am-btn-primary"
                 onClick={() => (failure.field === "ref" ? refInput : repoInput).current?.focus()}
               >
-                {failure.copy.actionLabel}
+                {failure.copy.action === "none" ? "Edit the repository" : failure.copy.actionLabel}
               </button>
             )}
             {code &&
