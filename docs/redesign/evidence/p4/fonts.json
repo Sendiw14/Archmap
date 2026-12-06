@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-06",
+  "fontBytes": 23748,
+  "derived": {
+    "widths": {
+      "web": 2715.615234375,
+      "fb": 2520.0625
+    },
+    "sizeAdjustPct": 107.76,
+    "ascentOverridePct": 68.21,
+    "descentOverridePct": 24.59
+  },
+  "network": "CDP 1.6 Mbps down, 150 ms latency",
+  "results": [
+    {
+      "variant": "unadjusted Times New Roman fallback",
+      "swapSeenAtMs": 465,
+      "cls": 0.0141,
+      "shifts": [
+        {
+          "v": 0.0141,
+          "t": 458
+        }
+      ],
+      "fontLoaded": true
+    },
+    {
+      "variant": "size-adjusted fallback",
+      "swapSeenAtMs": 455,
+      "cls": 0.0008,
+      "shifts": [
+        {
+          "v": 0.0008,
+          "t": 449
+        }
+      ],
+      "fontLoaded": true
+    }
+  ]
+}

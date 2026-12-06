@@ -5,6 +5,7 @@ export default tseslint.config(
     ignores: [
       "fixtures/**",
       "docs/redesign/concepts/out/**",
+      "docs/redesign/spikes/out/**",
       "**/node_modules/**",
       "**/dist/**",
       "**/.next/**",

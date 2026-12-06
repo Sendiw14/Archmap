@@ -1,0 +1,40 @@
+{
+  "method": "Node 24 main thread, app's toElkGraph options, single run per size, no rendering",
+  "rows": [
+    {
+      "files": 100,
+      "drawnNodes": 112,
+      "drawnEdges": 325,
+      "algorithm": "stress",
+      "layoutMs": 868
+    },
+    {
+      "files": 200,
+      "drawnNodes": 214,
+      "drawnEdges": 663,
+      "algorithm": "stress",
+      "layoutMs": 3058
+    },
+    {
+      "files": 300,
+      "drawnNodes": 318,
+      "drawnEdges": 1008,
+      "algorithm": "stress",
+      "layoutMs": 6879
+    },
+    {
+      "files": 400,
+      "drawnNodes": 422,
+      "drawnEdges": 1342,
+      "algorithm": "stress",
+      "layoutMs": 11947
+    },
+    {
+      "files": 500,
+      "drawnNodes": 526,
+      "drawnEdges": 1665,
+      "algorithm": "stress",
+      "layoutMs": 18780
+    }
+  ]
+}

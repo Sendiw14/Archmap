@@ -2,7 +2,11 @@
 // ELK input code, so the prototype lays out exactly what the production workspace would.
 import { makeSyntheticGraph } from "../../../apps/web/src/lib/workspace/synthetic.ts";
 import { deriveVisible, DEFAULT_FILTERS } from "../../../apps/web/src/lib/graph/model.ts";
-import { deriveDisplay, groupedView } from "../../../apps/web/src/lib/workspace/aggregate.ts";
+import {
+  deriveDisplay,
+  groupedView,
+  ungroupedDisplay,
+} from "../../../apps/web/src/lib/workspace/aggregate.ts";
 import { buildTree } from "../../../apps/web/src/lib/workspace/tree.ts";
 import { toElkGraph, toLayoutData } from "../../../apps/web/src/lib/graph/layout-input.ts";
 
@@ -35,6 +39,7 @@ export function synthetic(files: number) {
   return {
     files: g.nodes.filter((n) => n.kind === "file").length,
     hub,
+    flat: ungroupedDisplay(vg),
     grouped: grouped.display,
     packages,
     hood,
