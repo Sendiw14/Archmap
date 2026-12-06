@@ -247,12 +247,19 @@ describe("large-graph aggregation", () => {
     expect(out.edges.size + inc.edges.size).toBe(both.edges.size);
   });
 
-  it("lays out the dense grouped 1,000-module graph keeping importers left of what they import, without overlaps, with a route per edge", async () => {
+  it("lays out the dense grouped 1,000-module graph: ELK keeps importers left of what they import, and the overview is packed without overlaps and without routes (ADR-0014)", async () => {
     const { display } = groupedView(vg, "directory");
     expect(display.drawn.length).toBeGreaterThan(FAST_LAYOUT_EDGES); // exercises the dense profile
-    const laid = toLayoutData(await new ELK().layout(toElkGraph(display)));
+    const elk = await new ELK().layout(toElkGraph(display));
+    // G-UX-05: the layered result preserves direction. Edges that point left close real cycles between groups.
+    const raw = new Map((elk.children ?? []).map((c) => [c.id, c.x ?? 0]));
+    const forward = display.drawn.filter((e) => raw.get(e.source)! < raw.get(e.target)!).length;
+    expect(forward / display.drawn.length).toBeGreaterThan(0.75);
+    // P10 defect D1: the dense overview is packed into a grid so a screenful shows many groups, and its
+    // edges are drawn on demand, so there are no routes to keep.
+    const laid = toLayoutData(elk);
     expect(laid.positions.size).toBe(display.nodes.length);
-    expect(laid.routes.size).toBe(display.drawn.length);
+    expect(laid.routes.size).toBe(0);
     const ps = [...laid.positions.values()];
     let overlaps = 0;
     for (let i = 0; i < ps.length; i++)
@@ -263,11 +270,6 @@ describe("large-graph aggregation", () => {
         )
           overlaps++;
     expect(overlaps).toBe(0);
-    // G-UX-05: direction is preserved. Edges that point left close real cycles between groups.
-    const forward = display.drawn.filter(
-      (e) => laid.positions.get(e.source)!.x < laid.positions.get(e.target)!.x,
-    ).length;
-    expect(forward / display.drawn.length).toBeGreaterThan(0.75);
     expect(layoutKey(display, "RIGHT")).not.toBe(layoutKey(display, "DOWN"));
   }, 60_000);
 });
