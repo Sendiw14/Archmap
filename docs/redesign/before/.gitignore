@@ -1,0 +1,4 @@
+*.jpg
+!*-390.jpg
+!*-1440.jpg
+!manifest.json

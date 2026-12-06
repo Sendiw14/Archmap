@@ -6,3 +6,5 @@ next-env.d.ts
 apps/web/src/demo-data
 apps/web/test-results
 apps/web/playwright-report
+docs/redesign/evidence
+docs/redesign/before

@@ -1,0 +1,175 @@
+## pnpm --filter @archmap/web test:e2e | 2026-12-06T04:34:56Z
+
+> @archmap/web@0.1.0 test:e2e /Users/sendiwkithnada/Documents/Archmap/apps/web
+> playwright test
+
+
+Running 163 tests using 3 workers
+
+  ✓    2 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /import (1.2s)
+  ✓    1 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route / (1.7s)
+  ✓    3 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /demo (1.8s)
+  ✓    4 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /docs (930ms)
+  ✓    5 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /docs/getting-started (870ms)
+  ✓    6 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /docs/cli (959ms)
+  ✓    7 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /docs/architecture (1.1s)
+  ✓    8 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /docs/analysis-coverage (863ms)
+  ✓    9 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /docs/troubleshooting (936ms)
+  ✓   10 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /privacy (828ms)
+  ✓   11 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /security (861ms)
+  ✓   12 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /this-page-does-not-exist (841ms)
+  ✓   14 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /analyses/demo-archmap/insights (1.1s)
+  ✓   13 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /analyses/demo-archmap (1.7s)
+  ✓   15 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /analyses/demo-archmap/files?node=file%3Apackages%2Fgraph-core%2Fsrc%2Findex.ts (1.1s)
+  ✓   16 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /analyses/demo-archmap/report (902ms)
+  ✓   18 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /analyses/demo-circular/insights (972ms)
+  ✓   17 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /analyses/demo-circular (1.2s)
+  ✓   21 [chromium] › e2e/a11y.spec.ts:49:3 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › dialogs: help and delete confirmation (1.1s)
+  ✓   22 [chromium] › e2e/a11y.spec.ts:75:3 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › import page: validation errors, API errors and service warning (905ms)
+  ✓   23 [chromium] › e2e/a11y.spec.ts:99:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › analysis state: in progress (735ms)
+  ✓   19 [chromium] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /analyses/demo-synthetic-1000 (3.6s)
+  ✓   20 [chromium] › e2e/a11y.spec.ts:30:3 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › demo with a selection, inspector, list view and open walkthrough (3.4s)
+  ✓   24 [chromium] › e2e/a11y.spec.ts:99:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › analysis state: failed (717ms)
+  ✓   25 [chromium] › e2e/a11y.spec.ts:99:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › analysis state: cancelled (706ms)
+  ✓   26 [chromium] › e2e/a11y.spec.ts:99:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › analysis state: expired (709ms)
+  ✓   27 [chromium] › e2e/a11y.spec.ts:99:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › analysis state: not found (739ms)
+  ✓   29 [chromium] › e2e/demo.spec.ts:14:3 › demo exploration › identifies demonstration data and its provenance (527ms)
+  ✓   30 [chromium] › e2e/demo.spec.ts:20:3 › demo exploration › selecting a module shows evidence with file:line:column and impact (626ms)
+  ✓   31 [chromium] › e2e/demo.spec.ts:35:3 › demo exploration › selecting from the explorer tree selects in the graph and the inspector (627ms)
+  ✓   32 [chromium] › e2e/demo.spec.ts:47:3 › demo exploration › search highlights matches and Enter selects the first (591ms)
+  ✓   34 [chromium] › e2e/demo.spec.ts:76:3 › demo exploration › direction filter limits the highlight to imports or importers (673ms)
+  ✓   33 [chromium] › e2e/demo.spec.ts:60:3 › demo exploration › cycle investigation: open the circular sample from the walkthrough (1.1s)
+  ✓   35 [chromium] › e2e/demo.spec.ts:91:3 › demo exploration › reset clears search, selection and filters (653ms)
+  ✓   36 [chromium] › e2e/demo.spec.ts:101:3 › demo exploration › list view is fully keyboard operable (657ms)
+  ✓   37 [chromium] › e2e/demo.spec.ts:122:3 › demo exploration › explorer tree keyboard: arrows expand, collapse and move (556ms)
+  ✓   38 [chromium] › e2e/demo.spec.ts:135:3 › demo exploration › keyboard shortcuts: / focuses search, ? opens help, Esc clears the selection (722ms)
+  ✓   28 [chromium] › e2e/a11y.spec.ts:110:3 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › large grouped graph (5,000 modules) (3.9s)
+  ✓   39 [chromium] › e2e/demo.spec.ts:149:3 › demo exploration › panels collapse and full screen toggles (685ms)
+  ✓   41 [chromium] › e2e/demo.spec.ts:170:3 › demo exploration › offers an import call to action (526ms)
+  ✓   42 [chromium] › e2e/demo.spec.ts:178:1 › mobile: list view by default, searchable, inspector opens as a dialog (313ms)
+  ✓   43 [chromium] › e2e/errors.spec.ts:4:1 › 404 page offers ways back (163ms)
+  ✓   40 [chromium] › e2e/demo.spec.ts:163:3 › demo exploration › the walkthrough is dismissible and remembers it (941ms)
+  ✓   44 [chromium] › e2e/errors.spec.ts:13:1 › unknown demo analysis shows the not-found state (217ms)
+  ✓   46 [chromium] › e2e/errors.spec.ts:58:3 › hosted analysis states (API mocked) › failed analysis explains the error with a recovery action (273ms)
+  ✓   47 [chromium] › e2e/errors.spec.ts:75:3 › hosted analysis states (API mocked) › cancelled analysis (236ms)
+  ✓   48 [chromium] › e2e/errors.spec.ts:87:3 › hosted analysis states (API mocked) › expired (410) and expired status (211ms)
+  ✓   49 [chromium] › e2e/errors.spec.ts:96:3 › hosted analysis states (API mocked) › not found (404) (220ms)
+  ✓   51 [chromium] › e2e/errors.spec.ts:124:3 › hosted analysis states (API mocked) › an invalid graph is rejected, not rendered (219ms)
+  ✓   50 [chromium] › e2e/errors.spec.ts:102:3 › hosted analysis states (API mocked) › graph 409 not_ready keeps polling until the graph arrives (3.5s)
+  ✓   53 [chromium] › e2e/errors.spec.ts:156:3 › hosted analysis states (API mocked) › Cancel and Delete appear only for the creating session and handle 401 gracefully (310ms)
+  ✓   54 [chromium] › e2e/errors.spec.ts:170:3 › hosted analysis states (API mocked) › delete asks for confirmation and returns to import (532ms)
+  ✓   55 [chromium] › e2e/hosted.spec.ts:11:3 › @api hosted flow against the memory API › import -> progress -> workspace -> insights -> report (2.4s)
+  ✓   56 [chromium] › e2e/hosted.spec.ts:64:3 › @api hosted flow against the memory API › a completed_with_limitations fixture shows its unresolved imports (2.1s)
+  ✓   45 [chromium] › e2e/errors.spec.ts:29:3 › hosted analysis states (API mocked) › polls through every phase and shows only the phase, never a percentage (9.6s)
+  ✓   57 [chromium] › e2e/hosted.spec.ts:78:3 › @api hosted flow against the memory API › unknown fixture: repository_not_found with a recovery action (307ms)
+  ✓   59 [chromium] › e2e/hosted.spec.ts:104:3 › @api hosted flow against the memory API › a stranger without the cookie cannot delete (401 from the real API) (330ms)
+  ✓   60 [chromium] › e2e/import.spec.ts:16:3 › import page › shows guidance, privacy and limits taken from DEFAULT_LIMITS (234ms)
+  ✓   61 [chromium] › e2e/import.spec.ts:32:3 › import page › validates an empty field, a foreign host and a bad ref without calling the API (352ms)
+  ✓   62 [chromium] › e2e/import.spec.ts:66:3 › import page › submits the parsed request and redirects to the analysis, remembering canManage (281ms)
+  ✓   63 [chromium] › e2e/import.spec.ts:90:3 › import page › prefills from ?repo= and ?ref= (224ms)
+  ✓   64 [chromium] › e2e/import.spec.ts:115:5 › import page › rate_limited: human message and recovery (281ms)
+  ✓   65 [chromium] › e2e/import.spec.ts:115:5 › import page › imports_disabled: human message and recovery (290ms)
+  ✓   66 [chromium] › e2e/import.spec.ts:115:5 › import page › queue_full: human message and recovery (297ms)
+  ✓   58 [chromium] › e2e/hosted.spec.ts:86:3 › @api hosted flow against the memory API › the creator can delete an analysis; the link then stops working (2.4s)
+  ✓   67 [chromium] › e2e/import.spec.ts:115:5 › import page › service_unavailable: human message and recovery (317ms)
+  ✓   68 [chromium] › e2e/import.spec.ts:115:5 › import page › repository_not_found: human message and recovery (295ms)
+  ✓   69 [chromium] › e2e/import.spec.ts:115:5 › import page › repository_not_public: human message and recovery (312ms)
+  ✓   70 [chromium] › e2e/import.spec.ts:115:5 › import page › ref_not_found: human message and recovery (344ms)
+  ✓   71 [chromium] › e2e/import.spec.ts:115:5 › import page › github_unavailable: human message and recovery (300ms)
+  ✓   72 [chromium] › e2e/import.spec.ts:115:5 › import page › limit_exceeded: human message and recovery (335ms)
+  ✓   73 [chromium] › e2e/import.spec.ts:115:5 › import page › internal: human message and recovery (301ms)
+  ✓   74 [chromium] › e2e/import.spec.ts:133:3 › import page › a network failure is explained (349ms)
+  ✓   76 [chromium] › e2e/import.spec.ts:162:1 › warns when the hosted service is unreachable, without blocking the page (220ms)
+  ✓   77 [chromium] › e2e/landing.spec.ts:5:3 › landing › hero states the value and leads to the demo (346ms)
+  ✓   78 [chromium] › e2e/landing.spec.ts:16:3 › landing › has all fifteen sections from the spec (312ms)
+  ✓   75 [chromium] › e2e/import.spec.ts:142:3 › import page › double submit sends one request and shows the submitting state (1.1s)
+  ✓   80 [chromium] › e2e/landing.spec.ts:56:3 › landing › every call to action leads somewhere real (285ms)
+  ✓   79 [chromium] › e2e/landing.spec.ts:42:3 › landing › hero graph preview is interactive and reports real counts (361ms)
+  ✓   81 [chromium] › e2e/landing.spec.ts:70:3 › landing › content stays visible without JavaScript (400ms)
+  ✓   83 [chromium] › e2e/landing.spec.ts:128:3 › landing › the code-to-graph story and exploration showcase respond (372ms)
+  ✓   84 [chromium] › e2e/landing.spec.ts:139:3 › landing › the live product section drives the real inspector (340ms)
+  -   85 [chromium] › e2e/perf.spec.ts:27:1 › indexed search on the 1,000-module graph, input to rendered result (p95 <= 150 ms)
+  -   86 [chromium] › e2e/perf.spec.ts:107:3 › grouped rendering at 1000 modules
+  -   87 [chromium] › e2e/perf.spec.ts:107:3 › grouped rendering at 5000 modules
+  ✓   82 [chromium] › e2e/landing.spec.ts:85:3 › landing › scroll reveals never leave content hidden, and reduced motion skips them (4.5s)
+  ✓   88 [chromium] › e2e/responsive.spec.ts:10:5 › no horizontal overflow › all routes at 320px (6.7s)
+  ✓   89 [chromium] › e2e/responsive.spec.ts:10:5 › no horizontal overflow › all routes at 360px (7.1s)
+  ✓   90 [chromium] › e2e/responsive.spec.ts:10:5 › no horizontal overflow › all routes at 390px (6.7s)
+  ✓   52 [chromium] › e2e/errors.spec.ts:135:3 › hosted analysis states (API mocked) › persistent network failure backs off, then stalls with a retry (29.7s)
+  ✓   91 [chromium] › e2e/responsive.spec.ts:10:5 › no horizontal overflow › all routes at 430px (6.6s)
+  ✓   92 [chromium] › e2e/responsive.spec.ts:10:5 › no horizontal overflow › all routes at 768px (8.3s)
+  ✓   93 [chromium] › e2e/responsive.spec.ts:10:5 › no horizontal overflow › all routes at 1024px (8.5s)
+  -   96 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › home
+  -   97 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › demo
+  -   98 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › import
+  -   99 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › analysis-graph
+  -  100 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › analysis-graph-cycle
+  -  101 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › analysis-graph-large
+  -  102 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › analysis-insights
+  -  103 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › analysis-files
+  -  104 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › analysis-report
+  -  105 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › docs
+  -  106 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › docs-getting-started
+  -  107 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › docs-cli
+  -  108 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › docs-architecture
+  -  109 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › docs-analysis-coverage
+  -  110 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › docs-troubleshooting
+  -  111 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › privacy
+  -  112 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › security
+  -  113 [chromium] › e2e/screenshots.spec.ts:62:7 › desktop › not-found
+  -  114 [chromium] › e2e/screenshots.spec.ts:69:5 › desktop › state: demo with selection and inspector
+  -  115 [chromium] › e2e/screenshots.spec.ts:84:5 › desktop › state: demo walkthrough open
+  -  116 [chromium] › e2e/screenshots.spec.ts:93:5 › desktop › state: list view
+  -  117 [chromium] › e2e/screenshots.spec.ts:101:5 › desktop › state: import validation error
+  -  118 [chromium] › e2e/screenshots.spec.ts:111:5 › desktop › state: import service errors (rate limit)
+  -  119 [chromium] › e2e/screenshots.spec.ts:142:7 › desktop › state: analysis in-progress
+  -  120 [chromium] › e2e/screenshots.spec.ts:142:7 › desktop › state: analysis failed
+  -  121 [chromium] › e2e/screenshots.spec.ts:142:7 › desktop › state: analysis cancelled
+  -  122 [chromium] › e2e/screenshots.spec.ts:142:7 › desktop › state: analysis expired
+  -  123 [chromium] › e2e/screenshots.spec.ts:142:7 › desktop › state: analysis not-found
+  -  124 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › home
+  -  125 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › demo
+  -  126 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › import
+  -  127 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › analysis-graph
+  -  128 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › analysis-graph-cycle
+  -  129 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › analysis-graph-large
+  -  130 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › analysis-insights
+  -  131 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › analysis-files
+  -  132 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › analysis-report
+  -  133 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › docs
+  -  134 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › docs-getting-started
+  -  135 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › docs-cli
+  -  136 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › docs-architecture
+  -  137 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › docs-analysis-coverage
+  -  138 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › docs-troubleshooting
+  -  139 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › privacy
+  -  140 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › security
+  -  141 [chromium] › e2e/screenshots.spec.ts:62:7 › mobile › not-found
+  -  142 [chromium] › e2e/screenshots.spec.ts:69:5 › mobile › state: demo with selection and inspector
+  -  143 [chromium] › e2e/screenshots.spec.ts:84:5 › mobile › state: demo walkthrough open
+  -  144 [chromium] › e2e/screenshots.spec.ts:93:5 › mobile › state: list view
+  -  145 [chromium] › e2e/screenshots.spec.ts:101:5 › mobile › state: import validation error
+  -  146 [chromium] › e2e/screenshots.spec.ts:111:5 › mobile › state: import service errors (rate limit)
+  -  147 [chromium] › e2e/screenshots.spec.ts:142:7 › mobile › state: analysis in-progress
+  -  148 [chromium] › e2e/screenshots.spec.ts:142:7 › mobile › state: analysis failed
+  -  149 [chromium] › e2e/screenshots.spec.ts:142:7 › mobile › state: analysis cancelled
+  -  150 [chromium] › e2e/screenshots.spec.ts:142:7 › mobile › state: analysis expired
+  -  151 [chromium] › e2e/screenshots.spec.ts:142:7 › mobile › state: analysis not-found
+  ✓  152 [chromium] › e2e/workspace.spec.ts:11:3 › offline workspace on demo data (/analyses/demo-<sample>) › header shows identity, status, analyzer, share, export and help (371ms)
+  ✓  153 [chromium] › e2e/workspace.spec.ts:36:3 › offline workspace on demo data (/analyses/demo-<sample>) › has noindex robots metadata (266ms)
+  ✓  154 [chromium] › e2e/workspace.spec.ts:43:3 › offline workspace on demo data (/analyses/demo-<sample>) › Share copies the analysis URL without a query (322ms)
+  ✓  155 [chromium] › e2e/workspace.spec.ts:52:3 › offline workspace on demo data (/analyses/demo-<sample>) › deep link ?node= selects the module and ?cycle= the cycle (322ms)
+  ✓  156 [chromium] › e2e/workspace.spec.ts:65:3 › offline workspace on demo data (/analyses/demo-<sample>) › insights: metrics, cycles with evidence, methodology (702ms)
+  ✓   94 [chromium] › e2e/responsive.spec.ts:10:5 › no horizontal overflow › all routes at 1440px (8.6s)
+  ✓  157 [chromium] › e2e/workspace.spec.ts:88:3 › offline workspace on demo data (/analyses/demo-<sample>) › files: search, select, imports with evidence, no symbol claims, open in graph (657ms)
+  ✓  159 [chromium] › e2e/workspace.spec.ts:144:3 › offline workspace on demo data (/analyses/demo-<sample>) › report page covers identity, versions, scope, summary, findings, cycles, diagnostics, limitations (275ms)
+  ✓  158 [chromium] › e2e/workspace.spec.ts:110:3 › offline workspace on demo data (/analyses/demo-<sample>) › report downloads: JSON graph, Markdown computed offline, sanitized SVG (628ms)
+  ✓  160 [chromium] › e2e/workspace.spec.ts:162:3 › offline workspace on demo data (/analyses/demo-<sample>) › Export SVG from the graph view downloads the current view without active content (588ms)
+  ✓  161 [chromium] › e2e/workspace.spec.ts:178:3 › offline workspace on demo data (/analyses/demo-<sample>) › persistent navigation: tabs keep the analysis loaded (546ms)
+  ✓  162 [chromium] › e2e/workspace.spec.ts:194:3 › large-graph aggregation › 1,000 modules start grouped; clicking a group expands it (1.2s)
+  ✓  163 [chromium] › e2e/workspace.spec.ts:218:3 › large-graph aggregation › search reveals a module hidden inside a collapsed group (1.5s)
+  ✓   95 [chromium] › e2e/responsive.spec.ts:10:5 › no horizontal overflow › all routes at 1920px (7.9s)
+
+  59 skipped
+  104 passed (1.1m)
+## exit 0 | duration 67s

@@ -1,0 +1,10 @@
+## pnpm typecheck | start 2026-12-06T04:34:17Z
+
+> archmap-monorepo@ typecheck /Users/sendiwkithnada/Documents/Archmap
+> tsc -p tsconfig.json --noEmit && pnpm --filter @archmap/web typecheck
+
+
+> @archmap/web@0.1.0 typecheck /Users/sendiwkithnada/Documents/Archmap/apps/web
+> tsc --noEmit
+
+## exit 0 | duration 3s

@@ -1,0 +1,19 @@
+{
+  "search1000": {
+    "samples": 60,
+    "coldFirstQueryMs": 43.1,
+    "p50": 33.3,
+    "p95": 34.7,
+    "max": 36.1,
+    "p95AllSamples": 43.1,
+    "method": "set input value, dispatch input event, wait two animation frames (React commit and paint) in a production build, graph view with 1,000 modules grouped",
+    "device": {
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memGB": 16,
+      "platform": "darwin 27.0.0",
+      "node": "v24.11.1",
+      "browser": "Chromium 159.0.8154.6"
+    }
+  }
+}

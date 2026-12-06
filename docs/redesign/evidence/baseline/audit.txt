@@ -1,0 +1,17 @@
+## pnpm audit --audit-level high | 2026-12-06T04:35:23Z
+│                     │                                                        │
+│                     │ apps/api > @archmap/hosted@link:../../packages/hosted  │
+│                     │ > tar@7.5.23                                           │
+│                     │                                                        │
+│                     │ apps/worker >                                          │
+│                     │ @archmap/hosted@link:../../packages/hosted >           │
+│                     │ tar@7.5.23                                             │
+│                     │                                                        │
+│                     │ ... Found 4 paths, run `pnpm why tar` for more         │
+│                     │ information                                            │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-9239-v992-p74f      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+25 vulnerabilities found
+Severity: 1 low | 1 moderate | 22 high | 1 critical
+## exit 
