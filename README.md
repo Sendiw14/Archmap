@@ -154,6 +154,14 @@ docker compose -f infrastructure/docker-compose.yml up -d --build   # API on :41
 ARCHMAP_API_URL=http://localhost:4100 pnpm --filter @archmap/web build && pnpm --filter @archmap/web start
 ```
 
+Or run the web app as a container too (non-root, read-only filesystem), served at `http://localhost:3000`:
+
+```bash
+docker compose -f infrastructure/docker-compose.yml --profile web up -d --build
+```
+
+Open it as `localhost`, not `127.0.0.1`: the API only accepts state-changing requests from the origins in `WEB_ORIGINS` (default `http://localhost:3000`).
+
 ## How it works
 
 ```mermaid
@@ -200,7 +208,8 @@ Details: [threat model](docs/security/threat-model.md) · [SECURITY.md](SECURITY
 | -------------------------------------------------------- | ------------------------------------------------------------------ |
 | Unit, golden-fixture, API and pipeline tests             | 267 passing, 7 skipped (need infrastructure)                       |
 | End-to-end (Playwright, Chromium, Firefox, WebKit) + axe | all passing, 0 serious/critical violations on 19 routes and states |
-| Real Postgres, Redis and S3 integration                  | 7 passing on 2026-11-22; not rerun for the redesign                |
+| Real Postgres, Redis and S3 integration                  | 7 passing on 2026-12-06 (local Docker stack, fixtures source)      |
+| Web production image                                     | built and smoke-tested locally on 2026-12-07; not deployed         |
 | CI                                                       | Linux, macOS, Windows · Node 22 and 24                             |
 
 Benchmarks (Apple M4): 5,000-file synthetic repository in 0.5 s; `@aws-sdk/client-s3` (439 files, 4,570 imports) in 229 ms; search p95 34 ms on a 1,000-module graph. See [`docs/benchmarks`](docs/benchmarks).
