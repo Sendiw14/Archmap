@@ -53,6 +53,7 @@ Source column: `seed` is from the master prompt, `P0` was found while building t
 
 ### Progress that does not close a gap
 
+- **P10 findings.** G-UX-02 is worse than recorded: the 1,000-file graph opens with 6 of 39 groups in view at 1440 by 900 (measured). New: mobile-mid CLS 0.047 on `/demo`, the demo analysis and the large graph (P0: 0); the Ledger structure is absent from Privacy, Security and Docs pages. Details in `phase-reports/p10.md`, defects D1 to D8.
 - **G-XB-02 (Phase 9).** The Firefox content-process crash under axe recurred: "Page crashed" in `a11y.spec.ts` on `/analyses/demo-archmap/report` in the final full run (547 passed, 1 failed), then on `/analyses/demo-archmap/files?node=...` in one of two reruns of that spec alone, and passing in the other. It moves between routes, so it is an intermittent engine or axe problem, not a route defect. Not diagnosed; not hidden.
 - **G-PERF-02 and G-PERF-04 (Phase 9).** `apps/web/scripts/check-bundle-budget.mjs` with `bundle-budget.json` (prerendered routes, measured plus 5 percent; analysis routes not covered). A 50-cycle memory-growth test (`e2e/memory.spec.ts`, `PERF=1`) shows 1.1 MB heap growth, decelerating (`evidence/p9/memory.json`). Graph benchmarks above 5,000 nodes and concurrent load are not done.
 - **G-SEC-03 (Phase 9).** Egress artifacts in `infrastructure/egress/` (not applied, not verified).

@@ -5,7 +5,7 @@ Read this first in every session. Master prompt: `ARCHMAP Master Prompt Redesign
 
 ## Current phase
 
-**P0 to P8 complete; P9 (hardening) partly done, see [p9](phase-reports/p9.md) (reports: [p3](phase-reports/p3.md), [p4](phase-reports/p4.md), [p5](phase-reports/p5.md), [p6](phase-reports/p6.md), [p7](phase-reports/p7.md), [p8](phase-reports/p8.md)). Gate G2 answered 2026-12-06: owner chose B (Ledger), ADR-0006 accepted with Amendment 1. P9 (hardening) is next, pending the owner's go.**
+**P0 to P8 complete; P9 (hardening) done as far as the repository allows, see [p9](phase-reports/p9.md); P10 (verification sweep) partly run, see [p10](phase-reports/p10.md) (reports: [p3](phase-reports/p3.md), [p4](phase-reports/p4.md), [p5](phase-reports/p5.md), [p6](phase-reports/p6.md), [p7](phase-reports/p7.md), [p8](phase-reports/p8.md)). Gate G2 answered 2026-12-06: owner chose B (Ledger), ADR-0006 accepted with Amendment 1. P9 (hardening) is next, pending the owner's go.**
 
 ## What exists
 

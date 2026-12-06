@@ -31,6 +31,8 @@ export default defineConfig({
     baseURL: `http://localhost:${WEB_PORT}`,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // E2E_REDUCED_MOTION=1 reruns the whole suite as a reduced-motion user (P10 motion layer).
+    ...(process.env.E2E_REDUCED_MOTION === "1" ? { reducedMotion: "reduce" as const } : {}),
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

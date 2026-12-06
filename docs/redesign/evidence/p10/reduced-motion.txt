@@ -1,0 +1,8 @@
+date: 2026-12-06T16:38:03Z commit: 39216cc
+$ E2E_REDUCED_MOTION=1 pnpm --filter @archmap/web exec playwright test (all projects)
+    [firefox] › e2e/a11y-extended.spec.ts:54:5 › keyboard traversal › every tab stop shows a focus indicator and focus never leaves the page: / 
+    [firefox] › e2e/a11y.spec.ts:22:5 › axe: zero serious or critical violations (WCAG 2.2 A/AA rules) › route /analyses/demo-archmap/insights 
+  66 skipped
+  545 passed (4.2m)
+
+Failures: 2 were a test timing artifact (focus ring read in the same frame; the global reduced-motion rule gives every property a 0.01 ms transition). Fixed in e2e/a11y-extended.spec.ts; rerun 57 passed in both modes. 1 is the Firefox axe crash (G-XB-02), now seen in 2 of 3 full runs.

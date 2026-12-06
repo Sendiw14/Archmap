@@ -60,6 +60,11 @@ test.describe("keyboard traversal", () => {
       const seen = new Set<string>();
       for (let i = 0; i < 60; i++) {
         await page.keyboard.press("Tab");
+        // Under reduced motion the global rule gives every property a 0.01 ms transition, so a style read in
+        // the same frame still shows the old value. Let two frames pass before reading.
+        await page.evaluate(
+          () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+        );
         const info = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement | null;
           if (!el || el === document.body) return null;
