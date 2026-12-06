@@ -5,7 +5,7 @@ Read this first in every session. Master prompt: `ARCHMAP Master Prompt Redesign
 
 ## Current phase
 
-**P0 to P7 complete (reports: [p3](phase-reports/p3.md), [p4](phase-reports/p4.md), [p5](phase-reports/p5.md), [p6](phase-reports/p6.md), [p7](phase-reports/p7.md)). Gate G2 answered 2026-12-06: owner chose B (Ledger), ADR-0006 accepted with Amendment 1. P8 (hosted flows) is next, pending the owner's go.**
+**P0 to P8 complete (reports: [p3](phase-reports/p3.md), [p4](phase-reports/p4.md), [p5](phase-reports/p5.md), [p6](phase-reports/p6.md), [p7](phase-reports/p7.md), [p8](phase-reports/p8.md)). Gate G2 answered 2026-12-06: owner chose B (Ledger), ADR-0006 accepted with Amendment 1. P9 (hardening) is next, pending the owner's go.**
 
 ## What exists
 
@@ -37,8 +37,8 @@ TypeScript analyzer line stays on 6; no analytics; `packages/ui` only with a sec
 
 ## Verified and unverified
 
-Verified here (executed, 2026-12-06, end of P7): format, lint, typecheck, 219 unit and golden tests (7 skipped need infrastructure), web production build, 359 E2E tests passing
-across Chromium, Firefox and WebKit, 0 failed (the P6 Firefox axe load flake did not recur; still undiagnosed; 1 `fixme` left, G-XB-02), 3 perf tests, lab metrics (unchanged by the
+Verified here (executed, 2026-12-06, end of P8): format, lint, typecheck, 219 unit and golden tests (7 skipped need infrastructure), web production build, 488 E2E tests passing
+across Chromium, Firefox and WebKit, 0 failed (one unexplained WebKit failure in `hosted.spec.ts` in a partial run, not reproduced) (the P6 Firefox axe load flake did not recur; still undiagnosed; 1 `fixme` left, G-XB-02), 3 perf tests, lab metrics (unchanged by the
 palette and font change), per-route JavaScript size, 196 screenshots (baseline), `pnpm audit` (baseline), license list (baseline), gallery absent from a normal build.
 
 Unverified: everything that needs Docker (integration tests, drills, web image), real GitHub import, screen reader,
@@ -72,7 +72,8 @@ node docs/redesign/tools/measure.mjs http://localhost:3000 docs/redesign/evidenc
 
 ## Next
 
-P8 (hosted flows): import, progress with real phases only, share, export, cancel, delete, every error code and recovery state, E2E for each. Open before P8: the owner should confirm the quality contract and the ADR-0006, ADR-0008 and ADR-0009 amendments (all unconfirmed), decide whether the unused `motion` dependency is removed now (shared lockfile) and whether the `tar` upgrade (G-SEC-01) moves earlier than P9.
+P9 (hardening): security, performance and ops work the repository can finish, including `tar` (G-SEC-01), G-XB-02 and G-XB-03. Open before P9: the owner should confirm the quality contract and the ADR-0006, ADR-0008 and ADR-0009 amendments (all unconfirmed), decide whether the unused `motion` dependency is removed (shared lockfile) and whether the server "Detail" line on failed screens stays.
+P8 deviations: seven retried error codes are not in the analysis-page matrix (covered elsewhere); real-stack failure drills need Docker and were not run; RDX-063 abort-on-navigation and resume-after-reconnect not newly tested; hosted-flow docs pages not re-read against the new dialog wording.
 P7 deviations: statement-to-edge story is click-driven and impact is not a landing animation (recorded in `motion.md`); phone landing is 11,456 px (G-UX-04 open); docs, privacy and security restyled only, content not re-reviewed (RDX-037, RDX-038 not claimed); sitemap, canonical URLs and social images not done (RDX-039); `motion` has no importer left.
 P6 deviations: statement block in the inspector, domain glyph set, minimap, path tracing and mobile header composition (G-UX-03) not built; `workspace.tsx` still about 690 lines (G-DEBT-01); selection p95 at 4x not claimed; toolbar floats only at 1,400 px and wider; `/demo` chrome is 125 px because of the banner.
 P5 deviations: Next 16.5.0 and Motion 15 release notes were not read and neither was upgraded; `next/font/google` fetches Newsreader at build time (the earlier permission covered only a scratch download); the absence check is not yet in CI (shared file).
