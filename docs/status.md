@@ -4,7 +4,7 @@ _Rewritten 2026-12-06 at the end of the redesign (branch `redesign/v2`, base com
 
 ## 19. Verdict
 
-**Release candidate, verified locally.** Not production-ready: there is no deployment, no field performance data, no screen-reader session, no independent verifier, and the web image and deployment smoke have not run (integration tests and API-level drills have, on 2026-12-06). The absence of defects found is not proof there are none.
+**Release candidate, verified locally.** Not production-ready: there is no deployment, no field performance data, no screen-reader session, no independent verifier, and live GitHub imports have not run. On 2026-12-06 and 2026-12-07 the integration tests, API-level drills, web image build, deployment smoke and one UI import run (fixtures source) did run locally; see `docs/redesign/evidence/p12/docker-layers.md`. The absence of defects found is not proof there are none.
 
 ## 1. Implementation summary
 
@@ -48,15 +48,15 @@ Backend, analyzer, CLI, infrastructure: Opus. `apps/web` and `docs/design`: Sonn
 
 ## 8. Test execution report (executed 2026-12-06)
 
-| Layer                             | Result                                                                |
-| --------------------------------- | --------------------------------------------------------------------- |
-| format, lint, typecheck           | pass                                                                  |
-| Unit and golden (`pnpm test`)     | 267 passed, 7 skipped (need infrastructure)                           |
-| E2E, Chromium, Firefox, WebKit    | **E2E**                                                               |
-| Bundle budget (`check:bundle`)    | pass                                                                  |
-| `pnpm audit --audit-level high`   | no known vulnerabilities                                              |
-| Integration, outage drills, smoke | not run for the redesign (Docker); last run 2026-11-22: 7 passed      |
-| CI                                | not run on this branch; last remote run 2026-11-22 passed all 12 jobs |
+| Layer                             | Result                                                                                                                                         |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| format, lint, typecheck           | pass                                                                                                                                           |
+| Unit and golden (`pnpm test`)     | 267 passed, 7 skipped (need infrastructure)                                                                                                    |
+| E2E, Chromium, Firefox, WebKit    | **E2E**                                                                                                                                        |
+| Bundle budget (`check:bundle`)    | pass                                                                                                                                           |
+| `pnpm audit --audit-level high`   | no known vulnerabilities                                                                                                                       |
+| Integration, outage drills, smoke | run 2026-12-06 and 2026-12-07: 7 integration tests passed; drills, web image, smoke and UI import run recorded in `docs/redesign/evidence/p12` |
+| CI                                | not run on this branch; last remote run 2026-11-22 passed all 12 jobs                                                                          |
 
 ## 9. Analyzer correctness
 
@@ -76,7 +76,7 @@ Analyzer: 5,000 synthetic files in 0.5 s; `@aws-sdk/client-s3` (439 files, 4,570
 
 ## 13. Deployment status
 
-**Blocked.** No hosting, DNS, TLS, credentials or paid services exist or were approved. The web image and egress policy are prepared and untested. Owner actions: choose hosting, set secrets, apply the egress policy and run `verify-egress.sh`, deploy and run the smoke test, set `NEXT_PUBLIC_SITE_URL`. Checklist: `docs/release-checklist.md`.
+**Blocked.** No hosting, DNS, TLS, credentials or paid services exist or were approved. The web image builds and passes a local smoke test; the egress policy is prepared and untested. Owner actions: choose hosting, set secrets, apply the egress policy and run `verify-egress.sh`, deploy and run the smoke test, set `NEXT_PUBLIC_SITE_URL`. Checklist: `docs/release-checklist.md`.
 
 ## 14. Documentation status
 
@@ -92,11 +92,11 @@ None known beyond the findings: Firefox axe crash about 1 in 140 runs (F-11); th
 
 ## 17. Remaining risks
 
-Hosted paths ran on a real local stack only with the fixtures source after P9; live GitHub imports, the web image and the egress policy were not exercised (F-13). No field data (F-10). A hostile file can occupy a worker up to its job limit (F-15). Quotas key on client IP behind shared NAT. Management cookies are bearer capabilities. `archmap.json` demo data is a pinned snapshot. The audit and verification were done by the builder (F-03).
+Hosted paths ran on a real local stack only with the fixtures source after P9; live GitHub imports and the egress policy were not exercised (F-13). The web image built only after two latent defects were fixed (empty web sources in the build context; corepack write in a read-only container), so the image path had never worked before 2026-12-07. No field data (F-10). A hostile file can occupy a worker up to its job limit (F-15). Quotas key on client IP behind shared NAT. Management cookies are bearer capabilities. `archmap.json` demo data is a pinned snapshot. The audit and verification were done by the builder (F-03).
 
 ## 18. Recommended next iteration
 
-1. Build the web image (retry on a faster network), run the deployment smoke and live GitHub imports; observe the UI during the drills.
+1. Run live GitHub imports (real network egress) and observe the UI during the outage drills.
 2. Run the independent verifier in a fresh session; run the manual accessibility plan with a screen reader.
 3. Push, let CI run, fix what it finds.
 4. Write the edge-case matrix; add sitemap and social images; decide on arrow-key edge following.
@@ -119,7 +119,7 @@ Evidence: [redesign/before-after.md](redesign/before-after.md) (56 side-by-side 
 ## Owner decisions needed
 
 1. Accept or change ADR-0012 (CLI timeout), ADR-0013 (pathological files), ADR-0014 (dense overview packing).
-2. Say whether to retry the web image build and live GitHub imports (real network egress).
+2. Say whether to run live GitHub imports (real network egress), and whether to stop the Docker stack (`docker compose -f infrastructure/docker-compose.yml down`, `colima stop`).
 3. Choose a fresh session as the independent verifier (RDX-075) and a person to run the screen-reader plan.
 4. Review the LGPL libvips and EPL elkjs licences; decide whether to remove the unused `motion` dependency (lockfile change).
 5. D3 and D8: whether to restyle Privacy, Security and Docs, and whether to cut landing sections.

@@ -15,7 +15,7 @@ All notable changes. Dates are 2026. The analyzer and graph schema (`SCHEMA_VERS
 - CLI `--timeout <seconds>` (default 600), checked between files (ADR-0012).
 - Ledger visual direction across the site and workspace: statement block, ruled lists, serif display type, CSS scroll-driven reveals.
 - Hosted flow: cancel confirmation, recovery actions for failed jobs, polling that pauses in hidden tabs, one E2E test per error code.
-- Web production image (`infrastructure/Dockerfile.web`), compose `web` profile, worker egress isolation artifacts (`infrastructure/egress/`). Neither has been built or applied.
+- Web production image (`infrastructure/Dockerfile.web`), compose `web` profile, worker egress isolation artifacts (`infrastructure/egress/`). The web image has since been built and run locally (2026-12-07); the egress artifacts have not been applied.
 - Accessibility: automated reflow, text-spacing, forced-colors and keyboard checks; manual test plan (not yet run by a person).
 - Bundle-size budget check (`pnpm --filter @archmap/web check:bundle`), memory-growth test, parser stress benchmark.
 - `THIRD_PARTY_NOTICES.md`.
