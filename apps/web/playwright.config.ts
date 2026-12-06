@@ -32,7 +32,21 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Cross-engine coverage (RDX-018). Timing and screenshot suites are Chromium-only: their budgets
+    // were measured there and a different engine would need its own measured numbers.
+    {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
+      testIgnore: /(perf|screenshots)\.spec\.ts/,
+    },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+      testIgnore: /(perf|screenshots)\.spec\.ts/,
+    },
+  ],
   webServer: [
     {
       // Production build: what ships is what is tested.
@@ -40,7 +54,8 @@ export default defineConfig({
       url: `http://localhost:${WEB_PORT}/`,
       reuseExistingServer: process.env.E2E_REUSE === "1",
       timeout: 300_000,
-      env: { ARCHMAP_API_URL: `http://localhost:${API_PORT}` },
+      // ARCHMAP_GALLERY adds the internal component gallery route to this test build only.
+      env: { ARCHMAP_API_URL: `http://localhost:${API_PORT}`, ARCHMAP_GALLERY: "1" },
     },
     ...(hasApi
       ? [

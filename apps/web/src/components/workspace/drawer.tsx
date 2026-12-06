@@ -59,7 +59,7 @@ export function Drawer({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="am-drawer relative flex max-h-[85dvh] w-full flex-col rounded-t-2xl border border-line bg-bg shadow-[0_-8px_32px_rgba(21,27,43,0.18)]"
+        className="am-drawer relative flex max-h-[85dvh] w-full flex-col rounded-t-2xl border border-line bg-bg shadow-[0_-8px_32px_rgba(28,26,23,0.18)]"
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-2">
           <span className="font-display text-sm font-semibold">{label}</span>

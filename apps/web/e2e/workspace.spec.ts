@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { dismissTour } from "./helpers";
+import { clipboardReader, dismissTour } from "./helpers";
 
 const graphNodes = (page: Page) =>
   page.getByRole("region", { name: "Dependency graph" }).locator(".react-flow__node");
@@ -40,13 +40,11 @@ test.describe("offline workspace on demo data (/analyses/demo-<sample>)", () => 
     expect(res.headers()["x-robots-tag"]).toContain("noindex");
   });
 
-  test("Share copies the analysis URL without a query", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("Share copies the analysis URL without a query", async ({ page, context, browserName }) => {
+    const copied = await clipboardReader(page, context, browserName);
     await page.goto("/analyses/demo-circular?node=file%3Aa.ts");
     await page.getByRole("button", { name: "Share" }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
-      /\/analyses\/demo-circular$/,
-    );
+    expect(await copied()).toMatch(/\/analyses\/demo-circular$/);
   });
 
   test("deep link ?node= selects the module and ?cycle= the cycle", async ({ page }) => {
@@ -172,7 +170,7 @@ test.describe("offline workspace on demo data (/analyses/demo-<sample>)", () => 
     expect(s).toContain("<svg");
     expect(s).not.toMatch(/<script|<foreignObject|\son[a-z]+=/i);
     // the selection is part of the exported view
-    expect(s).toContain("#3452d1");
+    expect(s).toContain("#1f3f8f");
   });
 
   test("persistent navigation: tabs keep the analysis loaded", async ({ page }) => {

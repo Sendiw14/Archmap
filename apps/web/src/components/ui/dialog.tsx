@@ -32,7 +32,7 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="am-pop relative flex max-h-[88dvh] w-full max-w-lg flex-col rounded-2xl border border-line bg-bg shadow-[0_24px_64px_rgba(21,27,43,0.25)]"
+        className="am-pop relative flex max-h-[88dvh] w-full max-w-lg flex-col rounded-2xl border border-line bg-bg shadow-[0_24px_64px_rgba(28,26,23,0.25)]"
       >
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3">
           <h2 id={titleId} className="font-display text-base font-semibold">

@@ -1,43 +1,85 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (spec 10.1). Contrast is verified by src/styles/contrast.test.ts:
- * text pairs >= 4.5:1, graphics and control borders >= 3:1.
- * --color-primary / --color-accent are for graphics and fills only; use the
- * *-strong variants for text and for filled controls that carry white text.
+ * Design tokens, Ledger direction (ADR-0006, ADR-0007; docs/design/tokens.css is the design source).
+ * Layer 1: primitives in :root (raw values, never used by components).
+ * Layer 2: semantic tokens in @theme (roles; components and utilities use only these).
+ * Contrast is verified by src/styles/contrast.test.ts: text >= 4.5:1, graphics and control borders >= 3:1,
+ * on every surface. --color-line is decorative only (about 1.5:1) and is never a boundary users must perceive.
  */
+:root {
+  --ref-paper-0: #fffdf8;
+  --ref-paper-1: #f8f4ea;
+  --ref-paper-2: #efe9dc;
+  --ref-paper-line: #d9d3c7;
+  --ref-stone-500: #7a7364;
+  --ref-stone-700: #5a5347;
+  --ref-ink-900: #1c1a17;
+  --ref-blue-800: #17327a;
+  --ref-blue-700: #1f3f8f;
+  --ref-blue-100: #e4eaf7;
+  --ref-red-700: #a8281d;
+  --ref-red-100: #f8e3df;
+  --ref-amber-700: #8a5a00;
+  --ref-amber-100: #f6e8c8;
+  --ref-teal-700: #2a6a6e;
+  --ref-teal-100: #dcecec;
+  --ref-violet-700: #5b3f9e;
+  --ref-violet-100: #ece7f6;
+  --ref-green-700: #256a3f;
+  --ref-green-100: #dcefe2;
+  --ref-yellow-200: #ffe9a8;
+}
+
 @theme {
-  --color-bg: #ffffff;
-  --color-surface: #f7f9fc;
-  --color-elevated: #f1f5fb;
-  --color-ink: #151b2b;
-  --color-muted: #526079;
-  --color-line: #e2e8f0;
-  --color-control: #6b7a92;
+  /* surfaces and ink */
+  --color-bg: var(--ref-paper-0);
+  --color-surface: var(--ref-paper-1);
+  --color-elevated: var(--ref-paper-2);
+  --color-ink: var(--ref-ink-900);
+  --color-muted: var(--ref-stone-700);
+  /* decorative rule vs. control boundary */
+  --color-line: var(--ref-paper-line);
+  --color-line-strong: var(--ref-stone-500);
+  --color-control: var(--ref-stone-500);
 
-  --color-primary: #476cf0;
-  --color-primary-strong: #3452d1;
-  --color-primary-soft: #e4eafd;
-  --color-accent: #8d85f6;
-  --color-accent-strong: #5a50d9;
-  --color-accent-soft: #ece9fd;
+  /* action, selection, focus (primary is the ink blue; kept names so existing components restyle) */
+  --color-primary: var(--ref-blue-700);
+  --color-primary-strong: var(--ref-blue-700);
+  --color-primary-hover: var(--ref-blue-800);
+  --color-primary-soft: var(--ref-blue-100);
+  --color-on-primary: #ffffff;
+  --color-accent: var(--ref-violet-700);
+  --color-accent-strong: var(--ref-violet-700);
+  --color-accent-soft: var(--ref-violet-100);
+  --color-focus: var(--ref-blue-700);
+  --color-match: var(--ref-yellow-200);
 
-  --color-danger: #b42318;
-  --color-danger-soft: #fdecea;
-  --color-warning: #8a4b08;
-  --color-warning-soft: #fdf1dc;
-  --color-success: #0b6b46;
-  --color-success-soft: #e3f5ec;
-  --color-focus: #3452d1;
+  /* status: always paired with a text tag */
+  --color-danger: var(--ref-red-700);
+  --color-danger-soft: var(--ref-red-100);
+  --color-warning: var(--ref-amber-700);
+  --color-warning-soft: var(--ref-amber-100);
+  --color-success: var(--ref-green-700);
+  --color-success-soft: var(--ref-green-100);
 
-  --color-edge: #7a88a1;
-  --color-cycle: #b54708;
+  /* graph: kinds are told apart by shape and stroke first, colour second */
+  --color-edge: var(--ref-stone-500);
+  --color-edge-active: var(--ref-ink-900);
+  --color-edge-importer: var(--ref-blue-700);
+  --color-edge-impact: var(--ref-violet-700);
+  --color-cycle: var(--ref-red-700);
+  --color-cycle-runtime: var(--ref-red-700);
+  --color-cycle-type: var(--ref-teal-700);
+  --color-hotspot: var(--ref-violet-700);
+  --color-node-unresolved: var(--ref-amber-700);
 
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
 }
 
 @theme inline {
-  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -47,6 +89,8 @@
     background: var(--color-bg);
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
+    /* the display face ships one weight (ADR-0007); never fake a bolder one */
+    font-synthesis-weight: none;
   }
   body {
     font-family: var(--font-sans);
@@ -113,14 +157,63 @@
   .am-btn-primary {
     background: var(--color-primary-strong);
     border-color: var(--color-primary-strong);
-    color: #fff;
+    color: var(--color-on-primary);
   }
   .am-btn-primary:hover {
-    background: #2b45b8;
+    background: var(--color-primary-hover);
   }
   .am-btn-quiet {
     border-color: transparent;
     background: transparent;
+  }
+  .am-btn-danger {
+    background: var(--color-danger);
+    border-color: var(--color-danger);
+    color: var(--color-on-primary);
+  }
+  .am-btn-danger:hover {
+    background: var(--color-danger);
+    filter: brightness(0.9);
+  }
+  .am-btn[aria-busy="true"] {
+    cursor: progress;
+  }
+  /* Density: comfortable is the default; compact is for workspace panels and tables.
+     Both stay at or above the 24 px target floor (docs/design/system.md). */
+  [data-density="compact"] .am-btn,
+  [data-density="compact"] .am-field {
+    min-height: 32px;
+  }
+  .am-seg {
+    display: inline-flex;
+    border: 1px solid var(--color-control);
+    border-radius: 8px;
+    background: var(--color-bg);
+    padding: 2px;
+    gap: 2px;
+  }
+  .am-seg__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 34px;
+    padding: 0 0.75rem;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+  .am-seg__item:hover {
+    color: var(--color-ink);
+    background: var(--color-elevated);
+  }
+  .am-seg__item[aria-checked="true"] {
+    color: var(--color-ink);
+    background: var(--color-primary-soft);
+    box-shadow: inset 0 0 0 1px var(--color-primary-strong);
+  }
+  [data-density="compact"] .am-seg__item {
+    min-height: 26px;
   }
   .am-btn-sm {
     min-height: 32px;

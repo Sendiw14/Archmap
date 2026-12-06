@@ -13,13 +13,13 @@ export default function GlobalError({
         style={{
           margin: 0,
           fontFamily: "system-ui, sans-serif",
-          color: "#151b2b",
-          background: "#fff",
+          color: "#1c1a17",
+          background: "#fffdf8",
         }}
       >
         <main style={{ maxWidth: 560, margin: "15vh auto", padding: "0 20px" }}>
           <h1 style={{ fontSize: 28, lineHeight: 1.2 }}>ARCHMAP hit an unexpected error</h1>
-          <p style={{ color: "#526079", lineHeight: 1.6 }}>
+          <p style={{ color: "#5a5347", lineHeight: 1.6 }}>
             The page could not be shown. Nothing was changed. Try again, or go back to the home
             page.
           </p>
@@ -31,8 +31,8 @@ export default function GlobalError({
                 minHeight: 44,
                 padding: "0 18px",
                 borderRadius: 8,
-                border: "1px solid #3452d1",
-                background: "#3452d1",
+                border: "1px solid #1f3f8f",
+                background: "#1f3f8f",
                 color: "#fff",
                 fontSize: 15,
               }}
@@ -46,7 +46,7 @@ export default function GlobalError({
                 display: "inline-flex",
                 alignItems: "center",
                 padding: "0 18px",
-                color: "#3452d1",
+                color: "#1f3f8f",
               }}
             >
               Home page

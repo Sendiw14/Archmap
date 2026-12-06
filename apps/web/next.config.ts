@@ -47,6 +47,10 @@ const securityHeaders = [
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // The component gallery lives in page.gallery.tsx, which is only a route when ARCHMAP_GALLERY=1.
+  // A normal build therefore does not contain it at all (scripts/check-no-gallery.mjs proves that).
+  pageExtensions:
+    process.env.ARCHMAP_GALLERY === "1" ? ["tsx", "ts", "gallery.tsx"] : ["tsx", "ts"],
   poweredByHeader: false,
   // Workspace packages export raw .ts source.
   transpilePackages: ["@archmap/graph-schema", "@archmap/graph-core", "@archmap/contracts"],

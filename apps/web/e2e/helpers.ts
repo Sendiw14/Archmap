@@ -106,3 +106,28 @@ export function summary(status: string, extra: Record<string, unknown> = {}) {
     ...extra,
   };
 }
+
+/**
+ * Returns a reader for what the app copied. Chromium uses the real clipboard. Playwright cannot grant
+ * clipboard permissions in Firefox or WebKit, so there writeText is replaced by a recorder before the
+ * page loads: the app's call is still exercised, the browser clipboard itself is only checked on Chromium.
+ */
+export async function clipboardReader(page: Page, context: BrowserContext, browserName: string) {
+  if (browserName === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    return () => page.evaluate(() => navigator.clipboard.readText());
+  }
+  await page.addInitScript(() => {
+    const w = window as unknown as { __copied: string };
+    w.__copied = "";
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (t: string) => {
+          w.__copied = t;
+        },
+      },
+    });
+  });
+  return () => page.evaluate(() => (window as unknown as { __copied: string }).__copied);
+}

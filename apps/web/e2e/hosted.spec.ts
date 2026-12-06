@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clipboardReader } from "./helpers";
 
 /**
  * Real end-to-end against the offline memory API (pnpm --filter @archmap/api dev:memory),
@@ -8,8 +9,12 @@ import { expect, test } from "@playwright/test";
 test.describe("@api hosted flow against the memory API", () => {
   test.skip(process.env.E2E_NO_API === "1", "memory API not running");
 
-  test("import -> progress -> workspace -> insights -> report", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("import -> progress -> workspace -> insights -> report", async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    const copied = await clipboardReader(page, context, browserName);
     await page.goto("/import");
     await page.getByLabel("GitHub repository").fill("archmap-fixtures/circular");
     await page.getByRole("button", { name: /Analyze repository/ }).click();
@@ -34,7 +39,7 @@ test.describe("@api hosted flow against the memory API", () => {
         .first(),
     ).toBeVisible();
     await page.getByRole("button", { name: "Share" }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`/analyses/${id}`);
+    expect(await copied()).toContain(`/analyses/${id}`);
 
     // real data through the real pipeline: a runtime cycle with evidence
     await page.getByRole("tab", { name: /Cycles \(1\)/ }).click();

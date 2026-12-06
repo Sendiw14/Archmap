@@ -72,7 +72,14 @@ test.describe("axe: zero serious or critical violations (WCAG 2.2 A/AA rules)", 
     await expectNoSeriousViolations(page);
   });
 
-  test("import page: validation errors, API errors and service warning", async ({ page }) => {
+  test("import page: validation errors, API errors and service warning", async ({
+    page,
+    browserName,
+  }) => {
+    // G-XB-02: in Playwright's Firefox the content process crashes when text is typed into the
+    // repository field after an axe analysis of /import. It does not crash without axe and axe finds
+    // no violations. Cause (app, axe-core or Firefox) is not yet known; see gap-ledger.
+    test.fixme(browserName === "firefox", "G-XB-02: Firefox page crash after axe on /import");
     await page.route("**/v1/analyses", (route) =>
       route.fulfill({
         status: 429,

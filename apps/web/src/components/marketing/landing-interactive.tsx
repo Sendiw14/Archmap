@@ -34,7 +34,7 @@ export function HeroPreview({
   const f = file ? degree(data.heroFiles, file) : null;
   return (
     <figure className="m-0">
-      <div className="am-card overflow-hidden bg-surface shadow-[0_24px_60px_-28px_rgba(21,27,43,0.28)]">
+      <div className="am-card overflow-hidden bg-surface shadow-[0_24px_60px_-28px_rgba(28,26,23,0.28)]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-bg px-4 py-2.5 text-[13px]">
           <p className="flex flex-wrap items-center gap-x-2">
             <span className="am-chip border-primary-strong bg-primary-soft font-semibold">
@@ -335,7 +335,7 @@ export function ProductDemo({ data }: { data: LandingData }) {
   const impact = sel ? (data.impacts[sel] ?? null) : null;
 
   return (
-    <div className="am-card overflow-hidden shadow-[0_24px_60px_-28px_rgba(21,27,43,0.28)]">
+    <div className="am-card overflow-hidden shadow-[0_24px_60px_-28px_rgba(28,26,23,0.28)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-bg px-4 py-2.5 text-[13px]">
         <p className="flex flex-wrap items-center gap-x-2">
           <span className="font-display font-semibold">ARCHMAP (this repository)</span>

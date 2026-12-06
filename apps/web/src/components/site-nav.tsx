@@ -80,7 +80,7 @@ export function SiteNav() {
           <div
             ref={menu}
             id="mobile-menu"
-            className="am-pop absolute inset-x-0 top-14 border-b border-line bg-bg px-4 pb-4 pt-2 shadow-[0_12px_32px_rgba(21,27,43,0.12)]"
+            className="am-pop absolute inset-x-0 top-14 border-b border-line bg-bg px-4 pb-4 pt-2 shadow-[0_12px_32px_rgba(28,26,23,0.12)]"
           >
             <nav aria-label="Primary mobile" className="flex flex-col">
               {LINKS.map((l) => (
