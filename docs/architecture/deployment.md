@@ -31,6 +31,15 @@ browser ──HTTPS──> web (Next.js, `next start`)
 | Redis          | 7.x, `maxmemory-policy noeviction`                   | BullMQ requires noeviction.                                                                                                                                           |
 | Object storage | Any S3 API (AWS S3, R2, GCS interop, SeaweedFS)      | Private bucket; lifecycle rule deleting objects after 2 days as a backstop to the 24 h sweep.                                                                         |
 
+## Configuration behavior (tested in `packages/hosted/src/config.test.ts`)
+
+- Errors name variables, never values. A bad `PORT`, `LOG_LEVEL` or `ARCHMAP_LIMIT_*` stops start-up.
+- Production mode requires `DATABASE_URL`, `REDIS_URL`, `S3_BUCKET` and a `CLIENT_KEY_SECRET` of at least 32 characters.
+- `TRUST_PROXY` accepts `true`, `false`, a hop count or an address list. Unset means false; behind a proxy this makes every client share one IP for quotas.
+- `SECURE_COOKIES` defaults to true in production and false in memory mode.
+- `WEB_ORIGINS` is a comma list and is **not** validated beyond splitting. Set it to the exact web origin (scheme and host). A start-up check that rejects wildcards and non-http(s) values is a candidate follow-up.
+- Web rewrites and the `ARCHMAP_HTTPS_ONLY` headers are fixed at **build** time. Changing the API URL or enabling HSTS needs a rebuild of the web image, not a restart.
+
 ## Secrets and configuration
 
 Set via the host's secret store (never in images): `DATABASE_URL`, `REDIS_URL`, `S3_*`, `CLIENT_KEY_SECRET` (≥ 32 random chars, e.g. `openssl rand -base64 48`), optional `GITHUB_TOKEN` (no scopes needed). Full list: [operations.md](operations.md#environment).
