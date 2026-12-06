@@ -1,7 +1,17 @@
 import { aggregateByPackage } from "./index.ts";
 import type { ArchmapGraph } from "@archmap/graph-schema";
 
-const esc = (s: string) => s.replace(/[|`<>]/g, (c) => `\\${c}`);
+/** Repository-controlled text (paths, specifiers, messages) must not break a table row or start Markdown. */
+const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ");
+const esc = (s: string) => clean(s).replace(/[\\|`<>[\]]/g, (c) => `\\${c}`);
+/** Code span whose fence is longer than any backtick run inside it; backslashes do not work in code spans. */
+const code = (s: string, inTable = false) => {
+  const t = clean(s);
+  const run = Math.max(0, ...(t.match(/`+/g) ?? []).map((r) => r.length));
+  const fence = "`".repeat(run + 1);
+  const body = inTable ? t.replace(/\|/g, "\\|") : t;
+  return run ? `${fence} ${body} ${fence}` : `${fence}${body}${fence}`;
+};
 const name = (id: string) => id.replace(/^(file|external|builtin):/, "");
 
 /** Deterministic Markdown report derived only from the graph. */
@@ -40,14 +50,14 @@ export function toMarkdown(g: ArchmapGraph): string {
     out.push("## Cycles", "");
     for (const f of cycles)
       out.push(
-        `- **${f.category}** (${f.nodes.length}): ${f.nodes.map((n) => `\`${esc(name(n))}\``).join(" → ")}`,
+        `- **${f.category}** (${f.nodes.length}): ${f.nodes.map((n) => code(name(n))).join(" → ")}`,
       );
     out.push("");
   }
   const hot = byCat("hotspot");
   if (hot.length) {
     out.push("## Coupling hotspots", "");
-    for (const f of hot) out.push(`- \`${esc(name(f.nodes[0]!))}\`: ${esc(f.explanation)}`);
+    for (const f of hot) out.push(`- ${code(name(f.nodes[0]!))}: ${esc(f.explanation)}`);
     out.push("");
   }
   const pkgs = aggregateByPackage(g);
@@ -66,7 +76,7 @@ export function toMarkdown(g: ArchmapGraph): string {
     );
     for (const e of unresolved)
       out.push(
-        `| ${esc(e.evidence.file)} | ${e.evidence.line} | \`${esc(e.specifier)}\` | ${esc(e.diagnostic ?? "")} |`,
+        `| ${esc(e.evidence.file)} | ${e.evidence.line} | ${code(e.specifier, true)} | ${esc(e.diagnostic ?? "")} |`,
       );
     out.push("");
   }
