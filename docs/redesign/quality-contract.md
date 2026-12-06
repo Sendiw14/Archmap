@@ -53,6 +53,21 @@ axe (A and AA, 2.0 to 2.2 rule sets) on every route and key state fails the buil
 
 Field data does not exist and is not claimed; lab numbers are labelled as lab numbers on this machine.
 
+### Phase 6 measured results
+
+Lab, Apple M4, Chromium 159.0.8154.6, production build, one run per row. Sources: `docs/redesign/evidence/p6/renderer.json`, `perf.json`; assertions in `apps/web/e2e/workspace-p6.spec.ts`, `fit.test.ts`, `workspace.test.ts`.
+
+| Target                         | Measured in Phase 6                                                                                                                        | Against target                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| Workspace chrome, 1440 by 900  | at most 112 px on analysis routes (asserted); 125 px on `/demo` (banner is never hidden); 105 px toolbar row above the canvas at 1280 wide | met on analysis routes; not met on `/demo`     |
+| Minimum rendered label         | 11 px floor in the default framing (asserted at file level)                                                                                | met at 1x; 2x density not run                  |
+| Selection latency              | 1,000 files file level: p50 30.6 ms, max 120.9 ms (1x); p50 33.5 ms, max 362.9 ms (4x); 8 visible nodes per row                            | p50 well inside; p95 not claimed (8 samples)   |
+| Layout after a user action     | 2.9 s at 1,046 file-level nodes; 0.24 to 0.64 s for grouped expands                                                                        | met up to 1,100 file-level nodes; cap in place |
+| Pan and zoom                   | 0 of 50 frames over 33 ms in every row, including 4x                                                                                       | met                                            |
+| Indexed search p95, 1,000      | 34.2 ms                                                                                                                                    | met                                            |
+| 5,000 grouped first render     | 1,001 ms, heap 33.5 MB                                                                                                                     | not regressed (baseline about 1.0 s, 45 MB)    |
+| Preloaded fonts, CLS, route JS | not re-measured in Phase 6                                                                                                                 | last measured in Phase 5                       |
+
 ## 6. Security and privacy requirements (requirement)
 
 Unchanged by the redesign: analyzer never reads outside the root, never follows symlinks, never executes repository code; same-origin API only; SameSite=Strict HttpOnly management cookie; `canManage` flag in sessionStorage only; sanitized SVG export;

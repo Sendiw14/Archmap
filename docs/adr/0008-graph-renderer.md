@@ -42,3 +42,28 @@ Node data pipeline, no rendering (`pipeline.json`): generate, validate with `Arc
 5. Take the elkjs 0.12.2 patch and `@xyflow/react` 13.0.3 after the full suite passes in Phase 5.
 
 **Limits.** One machine, one browser, one run per row; 4x throttle does not affect the worker; no browser measurement above 5,000 files (10,000 and 25,000 are Node pipeline numbers only, rendering was not run because the default view draws a few dozen items and the synthetic route exists only for 100, 500, 1,000 and 5,000); no Firefox or WebKit; 1x pixel density; synthetic graphs are deeper and denser than ARCHMAP's own.
+
+## Amendment 1: outcome of Phase 6 (2026-12-06)
+
+**Status.** Accepted by the engineer under the Phase 6 brief; the owner may overrule. Does not change the renderer decision (A stays) or any contract.
+
+**What changed.** Decision items 2, 3 and 4 were acted on and measured.
+
+1. **Fast layered layout adopted for the dense case (item 4).** Above the grouped frontier the layout uses ELK layered with polyline routing, simple node placement, layer-sweep crossing minimization at thoroughness 1 and greedy cycle breaking. It replaces the stress layout. It keeps import direction: the dense-layout test asserts more than 0.75 of edges point forward, with no node overlaps and one route per edge (`apps/web/src/lib/workspace/workspace.test.ts`). The drawings are wide; the default view therefore frames a neighbourhood at an 11 px label floor instead of fitting everything (`apps/web/src/lib/graph/fit.ts`).
+2. **File-level cap raised, not lowered (item 2).** `MAX_FILE_LEVEL_NODES` is 1,100 rather than the proposed 200, because the faster layout makes the larger size affordable: 1,046 file-level nodes lay out in 2.9 s (was 78 s with stress). The 3 s layout target holds there; it is not claimed above 1,100.
+3. **Edges on demand (ADR-0006 Amendment 1).** Above 400 drawn file nodes, or more than the dense-edge limit, only the selection's edges, cycle edges and edges between matched nodes are drawn. The ledger lists every dependency.
+4. **Selection cost (item 3).** `toFlowElements` takes a cache and returns the same node and edge objects when nothing about them changed, so a selection re-renders only the items it affects.
+
+**Measurements** (`docs/redesign/evidence/p6/renderer.json`, `perf.json`; Apple M4, Chromium 159.0.8154.6, 1440 by 900, production build, one run per row):
+
+| Case                                             | Result                                                               |
+| ------------------------------------------------ | -------------------------------------------------------------------- |
+| File-level layout, 1,046 nodes                   | 2.9 s (ADR-0008 baseline 78 s)                                       |
+| Grouped first graph, 1,000 and 5,000 files       | 963 ms and 1,001 ms; layout 461 ms and 704 ms; heap 17.4 and 33.5 MB |
+| Expand one group, 1,000 and 5,000 files          | 272 ms and 642 ms                                                    |
+| Selection p50 at 1,000 files, file level, 1x     | 30.6 ms (baseline 202 ms), max 120.9 ms                              |
+| Selection p50 at 1,000 files, file level, 4x CPU | 33.5 ms, max 362.9 ms (baseline p50 921 ms)                          |
+| Pan and zoom, all rows                           | 0 of 50 frames over 33 ms                                            |
+| Indexed search, 1,000 modules                    | p50 33.3 ms, p95 34.2 ms                                             |
+
+**Limits.** At file level the page renders only the nodes in view (4 to 10 DOM nodes at 500 and 1,000 files), so the selection samples are of a handful of visible nodes. The p95 target of 200 ms at 4x is not claimed: the maximum was 362.9 ms and eight samples cannot support a p95. No browser run above 5,000 files. One machine, one run per row, 1x pixel density, Chromium only for timings. The 4x throttle still does not slow the layout worker.

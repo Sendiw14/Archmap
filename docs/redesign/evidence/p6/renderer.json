@@ -1,0 +1,348 @@
+{
+  "date": "2026-12-06",
+  "device": {
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memGB": 16,
+    "node": "v24.11.1",
+    "browser": "Chromium 159.0.8154.6"
+  },
+  "method": "production build, headless, 1440x900, fresh context per row; pan = 40 mouse moves while dragging, zoom = 20 wheel events; frame times from requestAnimationFrame deltas; selection = synthetic click then two animation frames",
+  "rows": [
+    {
+      "size": 100,
+      "grouping": "auto",
+      "cpuThrottle": 1,
+      "firstNodeMs": 496,
+      "layoutLabel": null,
+      "domNodes": 112,
+      "domEdges": 325,
+      "heapMiB": 18.5,
+      "pan": {
+        "frames": 51,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 29.5,
+        "max": 63.9
+      },
+      "heapAfterMiB": 39.4
+    },
+    {
+      "size": 500,
+      "grouping": "auto",
+      "cpuThrottle": 1,
+      "firstNodeMs": 900,
+      "layoutLabel": null,
+      "domNodes": 38,
+      "domEdges": 440,
+      "heapMiB": 14.5,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 29.7,
+        "max": 53.7
+      },
+      "heapAfterMiB": 18.2
+    },
+    {
+      "size": 1000,
+      "grouping": "auto",
+      "cpuThrottle": 1,
+      "firstNodeMs": 905,
+      "layoutLabel": null,
+      "domNodes": 39,
+      "domEdges": 547,
+      "heapMiB": 18.9,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 27.5,
+        "max": 57.4
+      },
+      "heapAfterMiB": 34
+    },
+    {
+      "size": 5000,
+      "grouping": "auto",
+      "cpuThrottle": 1,
+      "firstNodeMs": 949,
+      "layoutLabel": null,
+      "domNodes": 39,
+      "domEdges": 739,
+      "heapMiB": 35,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 29.3,
+        "max": 47.1
+      },
+      "heapAfterMiB": 42.9
+    },
+    {
+      "size": 100,
+      "grouping": "none",
+      "cpuThrottle": 1,
+      "firstNodeMs": 392,
+      "regroupToStableMs": 533,
+      "layoutLabel": null,
+      "domNodes": 112,
+      "domEdges": 325,
+      "heapMiB": 19.9,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 29.5,
+        "max": 44.2
+      },
+      "heapAfterMiB": 20.1
+    },
+    {
+      "size": 500,
+      "grouping": "none",
+      "cpuThrottle": 1,
+      "firstNodeMs": 899,
+      "regroupToStableMs": 1093,
+      "layoutLabel": null,
+      "domNodes": 10,
+      "domEdges": 0,
+      "heapMiB": 12.8,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 30.8,
+        "max": 79.3
+      },
+      "heapAfterMiB": 28.7
+    },
+    {
+      "size": 1000,
+      "grouping": "none",
+      "cpuThrottle": 1,
+      "firstNodeMs": 905,
+      "regroupToStableMs": 2903,
+      "layoutLabel": null,
+      "domNodes": 4,
+      "domEdges": 0,
+      "heapMiB": 19.9,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.7,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 30.6,
+        "max": 120.9
+      },
+      "heapAfterMiB": 43.5
+    },
+    {
+      "size": 1000,
+      "grouping": "auto",
+      "cpuThrottle": 4,
+      "firstNodeMs": 1078,
+      "layoutLabel": null,
+      "domNodes": 39,
+      "domEdges": 547,
+      "heapMiB": 18.9,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 91,
+        "max": 168.8
+      },
+      "heapAfterMiB": 49.9
+    },
+    {
+      "size": 5000,
+      "grouping": "auto",
+      "cpuThrottle": 4,
+      "firstNodeMs": 1780,
+      "layoutLabel": null,
+      "domNodes": 39,
+      "domEdges": 739,
+      "heapMiB": 36,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 28.4,
+        "max": 52.5
+      },
+      "heapAfterMiB": 43
+    },
+    {
+      "size": 500,
+      "grouping": "none",
+      "cpuThrottle": 4,
+      "firstNodeMs": 1115,
+      "regroupToStableMs": 1130,
+      "layoutLabel": null,
+      "domNodes": 10,
+      "domEdges": 0,
+      "heapMiB": 12.9,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.7,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 33.3,
+        "max": 203.5
+      },
+      "heapAfterMiB": 28.4
+    },
+    {
+      "size": 1000,
+      "grouping": "none",
+      "cpuThrottle": 4,
+      "firstNodeMs": 1092,
+      "regroupToStableMs": 3093,
+      "layoutLabel": null,
+      "domNodes": 4,
+      "domEdges": 0,
+      "heapMiB": 20.1,
+      "pan": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "zoom": {
+        "frames": 50,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 16.8,
+        "over33ms": 0
+      },
+      "selection": {
+        "samples": 8,
+        "p50": 33.5,
+        "max": 362.9
+      },
+      "heapAfterMiB": 46.7
+    }
+  ]
+}
