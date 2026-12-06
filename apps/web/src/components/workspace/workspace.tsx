@@ -1,34 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import {
-  CircleHelp,
-  ChevronDown,
-  FileImage,
-  Info,
-  List,
-  Maximize,
-  Minimize,
-  Network,
-  PanelLeftClose,
-  PanelLeftOpen,
-  PanelRightClose,
-  PanelRightOpen,
-  RotateCcw,
-  ScanSearch,
-  Terminal,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { ArchmapGraph } from "@archmap/graph-schema";
 import type { AnalysisMeta } from "../../lib/analysis-source";
 import type { DemoSample } from "../../lib/graph/samples";
 import {
   computeHighlight,
-  cycleItems,
   DEFAULT_FILTERS,
-  deriveVisible,
-  inspectNode,
-  moduleRows,
   mostImportedFile,
   type CycleItem,
   type Direction,
@@ -36,27 +15,15 @@ import {
   type ViewFilters,
 } from "../../lib/graph/model";
 import type { LayoutDirection } from "../../lib/graph/layout-input";
-import { buildSearchIndex, searchPaths } from "../../lib/graph/search";
-import { buildImpactIndex, impactView } from "../../lib/graph/impact";
 import {
   collapseAround,
-  deriveDisplay,
-  effectiveGrouping,
   expandAll,
   expandTo,
-  initialExpanded,
   isLarge,
   MAX_FILE_LEVEL_NODES,
-  ungroupedDisplay,
   type GroupingMode,
 } from "../../lib/workspace/aggregate";
-import {
-  allBranchIds,
-  ancestorMap,
-  buildTree,
-  findTreeNode,
-  flattenTree,
-} from "../../lib/workspace/tree";
+import { allBranchIds, findTreeNode } from "../../lib/workspace/tree";
 import { downloadText, safeFileStem } from "../../lib/download";
 import { formatCount, plural } from "../../lib/format";
 import { useMediaQuery } from "../../hooks/use-media-query";
@@ -69,8 +36,10 @@ import { LeftPanel } from "./left-panel";
 import { ModuleList } from "./module-list";
 import { Splitter } from "./splitter";
 import { Tour, type TourAction } from "./tour";
-
-type View = "graph" | "list";
+import { DemoBanner } from "./demo-banner";
+import { useWorkspaceModel } from "./use-workspace-model";
+import { useWorkspaceShortcuts } from "./use-workspace-shortcuts";
+import { WorkspaceToolbar, type View } from "./workspace-toolbar";
 
 export interface WorkspaceDemo {
   samples: DemoSample[];
@@ -95,8 +64,6 @@ const TOUR_KEY = "archmap.demo.tour-dismissed";
 const LEFT_MIN = 240;
 const LEFT_MAX = 480;
 
-const idleToolbarBtn = "am-btn";
-
 export function Workspace({
   graph,
   meta,
@@ -107,6 +74,8 @@ export function Workspace({
 }: WorkspaceProps) {
   const notify = useToast();
   const wide = useMediaQuery("(min-width: 768px)");
+  // the toolbar floats over the canvas only where one row of it fits beside both side panels
+  const roomy = useMediaQuery("(min-width: 1400px)");
   const docked = useMediaQuery("(min-width: 1024px)");
 
   const [view, setView] = useState<View | null>(null);
@@ -137,86 +106,40 @@ export function Workspace({
   const exportRef = useRef<(() => string) | null>(null);
   const fullscreenButton = useRef<HTMLButtonElement>(null);
 
-  // ------------------------------------------------------------------ derived data
-  const vg = useMemo(() => deriveVisible(graph, filters), [graph, filters]);
-  const cycles = useMemo(() => cycleItems(graph), [graph]);
-  const cycleNodeIds = useMemo(
-    () => new Set(cycles.flatMap((c) => c.members.map((m) => m.id))),
-    [cycles],
-  );
-  const impactIndex = useMemo(() => buildImpactIndex(graph, filters), [graph, filters]);
-
-  const fileCount = useMemo(() => vg.nodes.filter((n) => n.kind === "file").length, [vg]);
-  const requested = effectiveGrouping(grouping, fileCount);
-  const fileLevelAllowed = vg.nodes.length <= MAX_FILE_LEVEL_NODES;
-  const effGroup = requested === "none" && !fileLevelAllowed ? "directory" : requested;
-  const treeGroupBy = effGroup === "package" ? "package" : "directory";
-
-  const tree = useMemo(() => buildTree(vg.nodes, treeGroupBy), [vg.nodes, treeGroupBy]);
-  const ancestors = useMemo(() => ancestorMap(tree), [tree]);
-  const stateKey = `${effGroup}|${graph.metadata.analysisId}`;
-  const defaultExpanded = useMemo(
-    () => (effGroup === "none" ? new Set<string>() : initialExpanded(tree)),
-    [tree, effGroup],
-  );
-  const expanded = expandedState?.key === stateKey ? expandedState.set : defaultExpanded;
+  const {
+    vg,
+    cycles,
+    cycleNodeIds,
+    fileCount,
+    fileLevelAllowed,
+    effGroup,
+    stateKey,
+    treeKey,
+    tree,
+    ancestors,
+    expanded,
+    display,
+    treeOpen,
+    hits,
+    hitMap,
+    matchIds,
+    treeRows,
+    rows,
+    selectedId,
+    inspection,
+    impact,
+    cycle,
+    kindOf,
+    pathOf,
+  } = useWorkspaceModel(graph, { filters, grouping, expandedState, treeState, query, focus });
   const setExpanded = useCallback(
     (set: Set<string>) => setExpandedState({ key: stateKey, set }),
     [stateKey],
   );
-
-  const display = useMemo(
-    () => (effGroup === "none" ? ungroupedDisplay(vg) : deriveDisplay(vg, tree, expanded)),
-    [vg, tree, expanded, effGroup],
-  );
-
-  const treeKey = `${treeGroupBy}|${graph.metadata.analysisId}`;
-  const defaultTreeOpen = useMemo(
-    () =>
-      tree.count <= 120
-        ? allBranchIds(tree)
-        : new Set(tree.children.filter((c) => c.nodeId === undefined).map((c) => c.id)),
-    [tree],
-  );
-  const treeOpen = treeState?.key === treeKey ? treeState.set : defaultTreeOpen;
   const setTreeOpen = useCallback(
     (set: Set<string>) => setTreeState({ key: treeKey, set }),
     [treeKey],
   );
-
-  const searchIndex = useMemo(() => buildSearchIndex(vg.nodes), [vg]);
-  const hits = useMemo(
-    () => (query.trim() ? searchPaths(searchIndex, query, 500) : []),
-    [searchIndex, query],
-  );
-  const hitMap = useMemo(
-    () => (query.trim() ? new Map(hits.map((h) => [h.id, h])) : null),
-    [hits, query],
-  );
-  const matchIds = useMemo(() => (hitMap ? new Set(hitMap.keys()) : null), [hitMap]);
-
-  const treeRows = useMemo(() => flattenTree(tree, treeOpen, matchIds), [tree, treeOpen, matchIds]);
-  const rows = useMemo(() => {
-    const all = moduleRows(vg);
-    return hitMap ? all.filter((r) => hitMap.has(r.id)) : all;
-  }, [vg, hitMap]);
-
-  const selectedId = focus?.kind === "node" ? focus.id : null;
-  const inspection = useMemo(
-    () => (selectedId ? inspectNode(graph, vg, selectedId) : null),
-    [graph, vg, selectedId],
-  );
-  const impact = useMemo(
-    () => (selectedId ? impactView(impactIndex, vg, selectedId) : null),
-    [vg, impactIndex, selectedId],
-  );
-  const cycle = focus?.kind === "cycle" ? (cycles.find((c) => c.id === focus.id) ?? null) : null;
-
-  const kindOf = useCallback(
-    (id: string) => (vg.nodeById.get(id)?.kind ?? "file") as "file" | "external" | "builtin",
-    [vg],
-  );
-  const pathOf = useCallback((id: string) => vg.nodeById.get(id)?.path ?? id, [vg]);
 
   // ------------------------------------------------------------------ actions
   const requestFocus = useCallback(
@@ -396,37 +319,21 @@ export function Workspace({
       setStatus(`${cycle.title} selected: ${cycle.members.map((m) => m.displayName).join(", ")}.`);
   }, [inspection, cycle]);
 
-  // keyboard shortcuts (not while typing or while a dialog is open)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      const typing =
-        !!t &&
-        (t.tagName === "INPUT" ||
-          t.tagName === "TEXTAREA" ||
-          t.tagName === "SELECT" ||
-          t.isContentEditable);
-      const dialogOpen = !!document.querySelector('[role="dialog"]');
-      if (e.key === "Escape") {
-        if (dialogOpen) return;
-        if (query && t === searchInput.current) return; // the search box handles its own Escape
-        if (fullscreen) setFullscreen(false);
-        else if (focus) setFocus(null);
-        return;
-      }
-      if (typing || dialogOpen) return;
-      if (e.key === "/") {
-        e.preventDefault();
-        if (!leftOpen && wide) setLeftOpen(true);
-        setTimeout(() => searchInput.current?.focus(), 0);
-      } else if (e.key === "f" || e.key === "F") {
-        if (view === "graph") setFitSeq((n) => n + 1);
-      } else if (e.key === "?") setHelpOpen(true);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [query, fullscreen, focus, leftOpen, wide, view]);
+  useWorkspaceShortcuts({
+    searchInput,
+    query,
+    fullscreen,
+    hasSelection: focus !== null,
+    graphView: view === "graph",
+    onLeaveFullscreen: () => setFullscreen(false),
+    onClearSelection: clearSelection,
+    onFit: () => setFitSeq((n) => n + 1),
+    onHelp: () => setHelpOpen(true),
+    onFocusSearch: () => {
+      if (!leftOpen && wide) setLeftOpen(true);
+      setTimeout(() => searchInput.current?.focus(), 0);
+    },
+  });
 
   // the page behind a full-screen graph must not scroll
   useEffect(() => {
@@ -529,6 +436,42 @@ export function Workspace({
     .filter(Boolean)
     .join(" ");
 
+  // On wide screens the graph view carries its toolbar over the canvas (112 px chrome target).
+  const floatingToolbar = view === "graph" && roomy && vg.nodes.length > 0;
+  const toolbarEl = (
+    <WorkspaceToolbar
+      floating={floatingToolbar}
+      view={view}
+      onView={setView}
+      onFit={() => setFitSeq((n) => n + 1)}
+      onReset={resetAll}
+      onExport={exportSvg}
+      showDetails={!docked && !!(inspection || cycle) && !inspectorOpen}
+      onDetails={() => setInspectorOpen(true)}
+      wide={wide}
+      docked={docked}
+      leftOpen={leftOpen}
+      onLeft={() => setLeftOpen((o) => !o)}
+      rightOpen={rightOpen}
+      onRight={() => setRightOpen((o) => !o)}
+      fullscreen={fullscreen}
+      fullscreenRef={fullscreenButton}
+      onFullscreen={toggleFullscreen}
+      demo={
+        demo && {
+          samples: demo.samples,
+          sampleId: demo.sampleId,
+          onSampleChange: demo.onSampleChange,
+          onWalkthrough: () => {
+            setTourFocus(true);
+            setTourStep(0);
+          },
+          basePath,
+        }
+      }
+    />
+  );
+
   return (
     <div
       className={
@@ -539,60 +482,18 @@ export function Workspace({
         {status}
       </div>
 
-      {/* demo chrome */}
       {demo && (
         <>
-          <div className="border-b border-line bg-surface px-4 py-2 text-[13px] sm:px-6">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="am-chip border-primary-strong bg-primary-soft font-semibold">
-                <Info size={13} aria-hidden="true" /> Demonstration data
-              </span>
-              <span>
-                Real ARCHMAP analyzer output for{" "}
-                <strong className="font-semibold">{meta.sample?.source}</strong>.
-                <span className="max-sm:hidden"> {meta.sample?.description}</span>
-              </span>
-            </p>
-            <div className="mt-1 flex flex-wrap gap-x-4 sm:hidden">
-              <Link
-                href="/import"
-                className="inline-flex min-h-8 items-center gap-1.5 font-medium text-primary-strong underline underline-offset-2"
-              >
-                <Terminal size={14} aria-hidden="true" /> Analyze your own repo
-              </Link>
-              <Link
-                href={basePath}
-                className="inline-flex min-h-8 items-center font-medium text-primary-strong underline underline-offset-2"
-              >
-                Open the full workspace
-              </Link>
-            </div>
-            <details className="mt-0.5">
-              <summary className="inline-flex min-h-7 cursor-pointer items-center gap-1 text-primary-strong underline underline-offset-2">
-                How this data was made <ChevronDown size={14} aria-hidden="true" />
-              </summary>
-              <div className="mt-1 space-y-1 text-muted">
-                <p>
-                  Generated by <code>pnpm demo:data</code> and committed as JSON; validated against
-                  the ArchmapGraph schema when loaded. Command:
-                </p>
-                <pre className="overflow-x-auto rounded-md border border-line bg-bg px-2 py-1 text-[12px] text-ink">
-                  <code>
-                    archmap analyze {meta.sample?.command.replace(/^archmap analyze /, "")}
-                  </code>
-                </pre>
-                <p>
-                  Analyzer {graph.metadata.analyzerVersion}, {graph.metadata.compilerVersion},
-                  schema {graph.metadata.schemaVersion}
-                  {graph.metadata.repository.commit && (
-                    <>, repository commit {graph.metadata.repository.commit.slice(0, 7)}</>
-                  )}
-                  . {graph.metadata.counts.filesAnalyzed} files analyzed, status{" "}
-                  {graph.metadata.status}.
-                </p>
-              </div>
-            </details>
-          </div>
+          <DemoBanner
+            meta={meta}
+            graph={graph}
+            basePath={basePath}
+            actions={floatingToolbar}
+            onWalkthrough={() => {
+              setTourFocus(true);
+              setTourStep(0);
+            }}
+          />
           {tourStep !== null && (
             <Tour
               step={tourStep}
@@ -605,149 +506,7 @@ export function Workspace({
         </>
       )}
 
-      {/* toolbar */}
-      <div
-        role="toolbar"
-        aria-label="Workspace tools"
-        className="flex flex-wrap items-center gap-2 border-b border-line bg-bg px-4 py-2 sm:px-6"
-      >
-        {demo && (
-          <div className="flex w-full items-center gap-2 sm:w-auto">
-            <label htmlFor="sample" className="am-eyebrow flex-none">
-              Sample
-            </label>
-            <select
-              id="sample"
-              className="am-field min-w-0 flex-1 sm:w-[16rem] sm:flex-none"
-              value={demo.sampleId}
-              onChange={(e) => demo.onSampleChange(e.target.value)}
-            >
-              {demo.samples.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-        <div role="group" aria-label="View" className="flex gap-1">
-          <button
-            type="button"
-            className={idleToolbarBtn}
-            aria-pressed={view === "graph"}
-            onClick={() => setView("graph")}
-          >
-            <Network size={16} aria-hidden="true" /> Graph
-          </button>
-          <button
-            type="button"
-            className={idleToolbarBtn}
-            aria-pressed={view === "list"}
-            onClick={() => setView("list")}
-          >
-            <List size={16} aria-hidden="true" /> List
-          </button>
-        </div>
-        {view === "graph" && (
-          <button
-            type="button"
-            className="am-btn"
-            onClick={() => setFitSeq((n) => n + 1)}
-            title="Fit the whole graph in view (F)"
-          >
-            <ScanSearch size={16} aria-hidden="true" /> <span className="max-sm:sr-only">Fit</span>
-          </button>
-        )}
-        <button type="button" className="am-btn" onClick={resetAll}>
-          <RotateCcw size={16} aria-hidden="true" /> <span className="max-sm:sr-only">Reset</span>
-        </button>
-        {view === "graph" && (
-          <button
-            type="button"
-            className="am-btn"
-            onClick={exportSvg}
-            title="Download the graph as it is drawn now as a sanitized SVG"
-          >
-            <FileImage size={16} aria-hidden="true" />{" "}
-            <span className="max-sm:sr-only">Export SVG</span>
-          </button>
-        )}
-        {!docked && (inspection || cycle) && !inspectorOpen && (
-          <button type="button" className="am-btn" onClick={() => setInspectorOpen(true)}>
-            <PanelRightOpen size={16} aria-hidden="true" /> Details
-          </button>
-        )}
-        <div className="ml-auto flex flex-wrap gap-1">
-          {demo && (
-            <>
-              <button
-                type="button"
-                className="am-btn"
-                onClick={() => {
-                  setTourFocus(true);
-                  setTourStep(0);
-                }}
-              >
-                <CircleHelp size={16} aria-hidden="true" />{" "}
-                <span className="max-sm:sr-only">Walkthrough</span>
-              </button>
-              <Link href={basePath} className="am-btn max-lg:hidden">
-                <ScanSearch size={16} aria-hidden="true" /> Full workspace
-              </Link>
-              <Link href="/import" className="am-btn am-btn-primary max-md:hidden">
-                <Terminal size={16} aria-hidden="true" /> Analyze your own repo
-              </Link>
-            </>
-          )}
-          {wide && (
-            <button
-              type="button"
-              className="am-btn"
-              aria-pressed={leftOpen}
-              onClick={() => setLeftOpen((o) => !o)}
-              aria-label={leftOpen ? "Hide the explorer panel" : "Show the explorer panel"}
-              title={leftOpen ? "Hide the explorer panel" : "Show the explorer panel"}
-            >
-              {leftOpen ? (
-                <PanelLeftClose size={16} aria-hidden="true" />
-              ) : (
-                <PanelLeftOpen size={16} aria-hidden="true" />
-              )}
-            </button>
-          )}
-          {docked && (
-            <button
-              type="button"
-              className="am-btn"
-              aria-pressed={rightOpen}
-              onClick={() => setRightOpen((o) => !o)}
-              aria-label={rightOpen ? "Hide the inspector" : "Show the inspector"}
-              title={rightOpen ? "Hide the inspector" : "Show the inspector"}
-            >
-              {rightOpen ? (
-                <PanelRightClose size={16} aria-hidden="true" />
-              ) : (
-                <PanelRightOpen size={16} aria-hidden="true" />
-              )}
-            </button>
-          )}
-          <button
-            ref={fullscreenButton}
-            type="button"
-            className="am-btn"
-            aria-pressed={fullscreen}
-            onClick={toggleFullscreen}
-            aria-label={fullscreen ? "Leave full screen" : "Full screen"}
-            title={fullscreen ? "Leave full screen (Esc)" : "Full screen"}
-          >
-            {fullscreen ? (
-              <Minimize size={16} aria-hidden="true" />
-            ) : (
-              <Maximize size={16} aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      </div>
+      {!floatingToolbar && toolbarEl}
 
       <div
         className="grid min-h-0 flex-1 md:[grid-template-columns:var(--am-cols)]"
@@ -797,71 +556,6 @@ export function Workspace({
           aria-label={view === "list" ? "Module list" : "Graph"}
           className="flex min-h-0 min-w-0 flex-col bg-surface"
         >
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-bg px-4 py-2 text-[13px] text-muted">
-            <p className="min-w-0">
-              {display.groups > 0 && view === "graph" ? (
-                <>
-                  {formatCount(vg.nodes.length)} modules drawn as{" "}
-                  {formatCount(display.nodes.length)} items ({plural(display.groups, "group")})
-                </>
-              ) : (
-                <>{formatCount(vg.nodes.length)} modules</>
-              )}
-              , {formatCount(vg.drawn.length)}{" "}
-              {vg.drawn.length === 1 ? "dependency" : "dependencies"}
-              {vg.unresolved.length > 0 && <>, {formatCount(vg.unresolved.length)} unresolved</>}
-              {hiddenCount > 0 && (
-                <>
-                  . {hiddenCount} {hiddenCount === 1 ? "import is" : "imports are"} hidden by
-                  filters
-                </>
-              )}
-              {view === "graph" && !wide && (
-                <>
-                  . Pinch to zoom, or{" "}
-                  <button
-                    type="button"
-                    className="font-medium text-primary-strong underline underline-offset-2"
-                    onClick={() => setView("list")}
-                  >
-                    use the list view
-                  </button>
-                  .
-                </>
-              )}
-            </p>
-            {view === "graph" && effGroup !== "none" && (
-              <span className="ml-auto flex gap-1">
-                <button
-                  type="button"
-                  className="am-btn am-btn-sm"
-                  onClick={() => setExpandedState(null)}
-                >
-                  Reset groups
-                </button>
-                <button
-                  type="button"
-                  className="am-btn am-btn-sm"
-                  disabled={!fileLevelAllowed}
-                  title={
-                    fileLevelAllowed
-                      ? "Show every module individually"
-                      : `Too many modules to draw at once (limit ${formatCount(MAX_FILE_LEVEL_NODES)})`
-                  }
-                  onClick={() => setExpanded(expandAll(tree))}
-                >
-                  Expand all
-                </button>
-              </span>
-            )}
-          </div>
-          {view === "graph" && effGroup !== "none" && isLarge(fileCount) && (
-            <p className="border-b border-line bg-primary-soft px-4 py-1.5 text-[13px]">
-              Large graph: starting grouped by {effGroup === "package" ? "package" : "folder"}.
-              Click or press Enter on a group to expand it. Search and the explorer reveal
-              individual modules.
-            </p>
-          )}
           <div
             className={
               view === "graph"
@@ -869,6 +563,7 @@ export function Workspace({
                 : "min-h-0 flex-1 bg-bg lg:overflow-y-auto"
             }
           >
+            {floatingToolbar && toolbarEl}
             {view === null ? (
               <div
                 role="status"
@@ -914,6 +609,71 @@ export function Workspace({
               />
             )}
           </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line bg-bg px-4 py-1.5 text-[13px] text-muted">
+            <p className="min-w-0">
+              {display.groups > 0 && view === "graph" ? (
+                <>
+                  {formatCount(vg.nodes.length)} modules drawn as{" "}
+                  {formatCount(display.nodes.length)} items ({plural(display.groups, "group")})
+                </>
+              ) : (
+                <>{formatCount(vg.nodes.length)} modules</>
+              )}
+              , {formatCount(vg.drawn.length)}{" "}
+              {vg.drawn.length === 1 ? "dependency" : "dependencies"}
+              {vg.unresolved.length > 0 && <>, {formatCount(vg.unresolved.length)} unresolved</>}
+              {hiddenCount > 0 && (
+                <>
+                  . {hiddenCount} {hiddenCount === 1 ? "import is" : "imports are"} hidden by
+                  filters
+                </>
+              )}
+              {view === "graph" && !wide && (
+                <>
+                  . Pinch to zoom, or{" "}
+                  <button
+                    type="button"
+                    className="font-medium text-primary-strong underline underline-offset-2"
+                    onClick={() => setView("list")}
+                  >
+                    use the ledger
+                  </button>
+                  .
+                </>
+              )}
+            </p>
+            {view === "graph" && effGroup !== "none" && (
+              <span className="ml-auto flex gap-1">
+                <button
+                  type="button"
+                  className="am-btn am-btn-sm"
+                  onClick={() => setExpandedState(null)}
+                >
+                  Reset groups
+                </button>
+                <button
+                  type="button"
+                  className="am-btn am-btn-sm"
+                  disabled={!fileLevelAllowed}
+                  title={
+                    fileLevelAllowed
+                      ? "Show every module individually"
+                      : `Too many modules to draw at once (limit ${formatCount(MAX_FILE_LEVEL_NODES)})`
+                  }
+                  onClick={() => setExpanded(expandAll(tree))}
+                >
+                  Expand all
+                </button>
+              </span>
+            )}
+          </div>
+          {view === "graph" && effGroup !== "none" && isLarge(fileCount) && (
+            <p className="border-t border-line bg-primary-soft px-4 py-1.5 text-[13px]">
+              Large graph: starting grouped by {effGroup === "package" ? "package" : "folder"}.
+              Click or press Enter on a group to expand it. Search and the explorer reveal
+              individual modules.
+            </p>
+          )}
         </section>
 
         {/* docked inspector */}

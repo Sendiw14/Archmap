@@ -17,6 +17,8 @@ test.describe("offline workspace on demo data (/analyses/demo-<sample>)", () => 
     await expect(header.getByRole("heading", { level: 1 })).toHaveText("ARCHMAP (this repository)");
     await expect(header.getByText("Completed").first()).toBeVisible();
     await expect(header.getByText("509555b").first()).toBeVisible();
+    // analyzer and schema versions live in the Details disclosure
+    await header.getByText("Details", { exact: true }).click();
     await expect(header.getByText("0.1.0").first()).toBeVisible();
     await expect(header.getByRole("button", { name: "Share" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Export" })).toHaveAttribute(

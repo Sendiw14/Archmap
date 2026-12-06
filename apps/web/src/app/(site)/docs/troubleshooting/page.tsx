@@ -149,7 +149,7 @@ export default function Troubleshooting() {
       <h2 id="browser">Browser and display</h2>
       <ul>
         <li>
-          The graph is big or slow: use the List view, the explorer tree or search. Large graphs
+          The graph is big or slow: use the Ledger view, the explorer tree or search. Large graphs
           start grouped by folder; click a group to expand it.
         </li>
         <li>

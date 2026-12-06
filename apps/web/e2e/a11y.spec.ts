@@ -39,7 +39,7 @@ test.describe("axe: zero serious or critical violations (WCAG 2.2 A/AA rules)", 
     await expectNoSeriousViolations(page);
     await page.getByRole("tab", { name: /Cycles/ }).click();
     await expectNoSeriousViolations(page);
-    await page.getByRole("button", { name: "List" }).click();
+    await page.getByRole("radio", { name: "Ledger" }).click();
     await expectNoSeriousViolations(page);
     await page.getByRole("button", { name: "Walkthrough" }).click();
     await expectNoSeriousViolations(page);

@@ -279,13 +279,17 @@
   .am-node[data-kind="file"] {
     border-left-color: var(--color-primary);
   }
+  /* Kinds differ by outline before colour (docs/design/system.md): external is dotted, built-in is rounder. */
   .am-node[data-kind="external"] {
+    border-style: dotted;
+    border-left-style: solid;
     border-left-color: var(--color-accent-strong);
-    background: var(--color-accent-soft);
+    background: var(--color-elevated);
   }
   .am-node[data-kind="builtin"] {
     border-left-color: var(--color-muted);
-    background: var(--color-elevated);
+    background: var(--color-surface);
+    border-radius: 16px;
   }
   .am-node[data-kind="group"] {
     border-style: dashed;

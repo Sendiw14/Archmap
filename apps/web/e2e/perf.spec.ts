@@ -114,7 +114,7 @@ for (const files of [1000, 5000]) {
     await node.waitFor({ timeout: 120_000 });
     const firstGraphMs = Date.now() - t0;
     const info = await page.getByText(/modules drawn as [\d,]+ items/).textContent();
-    const layoutText = await page.getByText(/ELK \w+ layout/).textContent();
+    const layoutText = await page.getByText(/ELK [\w ()]+ layout/).textContent();
     const heap = async () =>
       page.evaluate(
         () =>
@@ -133,14 +133,14 @@ for (const files of [1000, 5000]) {
     await expect(page.getByText(/modules drawn as [\d,]+ items/)).not.toHaveText(infoBefore!, {
       timeout: 60_000,
     });
-    await expect(page.getByText(/ELK \w+ layout/)).toBeVisible();
+    await expect(page.getByText(/ELK [\w ()]+ layout/)).toBeVisible();
     await page.waitForFunction(
       (n) => document.querySelectorAll(".react-flow__node").length !== n,
       nodesBefore,
       { timeout: 60_000 },
     );
     const expandMs = Date.now() - t1;
-    const layoutAfter = await page.getByText(/ELK \w+ layout/).textContent();
+    const layoutAfter = await page.getByText(/ELK [\w ()]+ layout/).textContent();
 
     // interaction: select a visible module and wait for the inspector
     const t2 = Date.now();
@@ -158,7 +158,7 @@ for (const files of [1000, 5000]) {
 
     // list view of every module (paged)
     const t3 = Date.now();
-    await page.getByRole("button", { name: "List" }).click();
+    await page.getByRole("radio", { name: "Ledger" }).click();
     await page.locator("button[data-row]").first().waitFor();
     const listMs = Date.now() - t3;
 
