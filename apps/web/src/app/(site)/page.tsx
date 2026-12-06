@@ -13,19 +13,7 @@ import {
 } from "../../components/marketing/landing-interactive";
 import { Reveal } from "../../components/marketing/reveal";
 import { CodeBlock } from "../../components/docs/code-block";
-import {
-  CycleArt,
-  EvidenceArt,
-  ExportArt,
-  ExtractArt,
-  GraphArt,
-  GroupArt,
-  ImpactArt,
-  ListArt,
-  LockArt,
-  ResolveArt,
-  ScanArt,
-} from "../../components/marketing/illustrations";
+import { StatementBlock } from "../../components/ui/statement-block";
 
 export const metadata: Metadata = {
   title: { absolute: "ARCHMAP: See the architecture behind your code" },
@@ -77,28 +65,70 @@ const Section = ({
     aria-labelledby={id}
     className={tone === "surface" ? "border-y border-line bg-surface" : ""}
   >
-    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">{children}</div>
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">{children}</div>
   </section>
 );
 
+/** The Ledger's replacement for a card grid: ruled columns, no boxes. */
+function RuledList({
+  children,
+  className = "",
+  rows = false,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  rows?: boolean;
+}) {
+  return (
+    <Reveal as="div" className="mt-10">
+      <ul className={`grid border-t border-ink ${rows ? "gap-x-10" : ""} ${className}`}>
+        {children}
+      </ul>
+    </Reveal>
+  );
+}
+
+function RuledItem({
+  title,
+  children,
+  large = false,
+  rows = false,
+}: {
+  title: string;
+  children: React.ReactNode;
+  large?: boolean;
+  rows?: boolean;
+}) {
+  return (
+    <li
+      className={`border-b border-line py-5 ${
+        rows ? "" : "md:border-b-0 md:border-l md:px-6 md:first:border-l-0 md:first:pl-0"
+      }`}
+    >
+      <h3
+        className={`font-display font-medium leading-snug ${large ? "text-[22px]" : "text-[19px]"}`}
+      >
+        {title}
+      </h3>
+      <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-muted">{children}</p>
+    </li>
+  );
+}
+
 const STEPS = [
   {
-    art: <ScanArt />,
     title: "Scan",
     body: "A root-confined walk lists your source files under size and count budgets. Symlinks are skipped; nothing outside the repository is read.",
   },
   {
-    art: <ExtractArt />,
     title: "Extract",
     body: "Each file is parsed as syntax, never type-checked and never run. Every import, export-from, require and literal dynamic import is recorded with its position.",
   },
   {
-    art: <ResolveArt />,
     title: "Resolve",
     body: "Specifiers are resolved by TypeScript's own module resolution: tsconfig paths, package exports, workspace packages, project references.",
   },
   {
-    art: <GraphArt />,
     title: "Graph and findings",
     body: "One edge per statement, sorted and hashed so output is deterministic. Cycles, hotspots and unresolved imports are derived with versioned rules.",
   },
@@ -106,32 +136,26 @@ const STEPS = [
 
 const FEATURES = [
   {
-    art: <EvidenceArt />,
     title: "Evidence on every edge",
     body: "Click any dependency and see the file, line, column and the statement that created it. No claim without a source line.",
   },
   {
-    art: <CycleArt />,
     title: "Cycles, separated by kind",
     body: "Runtime cycles are warnings. Cycles that exist only through type-only imports are reported separately, because they are erased at runtime.",
   },
   {
-    art: <ImpactArt />,
     title: "Potential change impact",
     body: "See every module that imports a file, directly or through others, with the shortest chain. Worded as reachability, never as a prediction.",
   },
   {
-    art: <GroupArt />,
     title: "Built for large repositories",
     body: "Above 400 files the graph starts grouped by folder or package. Click a group to expand it; edges between groups are the sum of their members.",
   },
   {
-    art: <ListArt />,
     title: "A graph is never the only view",
     body: "Every module and relationship is also in a keyboard-operable table and tree, so nothing depends on seeing or dragging a canvas.",
   },
   {
-    art: <ExportArt />,
     title: "Reports you can keep",
     body: "Download the full graph as JSON, a Markdown report, or a sanitized SVG of the current view. The report is derived only from the graph.",
   },
@@ -166,42 +190,52 @@ const FAQ = [
 
 export default async function Landing() {
   const data = await getLandingData();
+  const st = data.heroStatement;
   return (
     <>
-      {/* 2 + 3. Hero with the interactive graph preview */}
-      <section aria-labelledby="hero-h" className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_26rem_at_80%_-6rem,var(--color-primary-soft),transparent_70%)]"
-        />
-        <div className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pb-16 sm:pt-14">
-          <p className="am-eyebrow am-enter">Dependency graphs, with evidence</p>
-          <h1
-            id="hero-h"
-            className="am-enter-2 mt-4 max-w-4xl font-display text-[clamp(2.3rem,5.6vw,3.9rem)] font-semibold leading-[1.05] tracking-[-0.02em]"
-          >
-            See the architecture behind your code.
-          </h1>
-          <p className="am-enter-3 mt-5 max-w-[40rem] text-[clamp(1.05rem,1.6vw,1.2rem)] leading-relaxed text-muted">
-            ARCHMAP reads your JavaScript and TypeScript, resolves every import the way TypeScript
-            does, and draws how modules depend on each other. Every edge points back to the line
-            that created it.
-          </p>
-          <div className="am-enter-3 mt-6 flex flex-wrap items-center gap-3">
-            <Link href="/demo" className="am-btn am-btn-primary min-h-12 px-5 text-[15px]">
-              Explore the live demo <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            <Link href="/import" className="am-btn min-h-12 px-5 text-[15px]">
-              <GitBranch size={18} aria-hidden="true" /> Analyze a public repo
-            </Link>
-            <Link href="/docs/cli" className="am-btn am-btn-quiet min-h-12 px-4 text-[15px]">
-              <Terminal size={18} aria-hidden="true" /> Run it locally
-            </Link>
+      {/* 2 + 3. Hero: the claim, one real statement, and the interactive graph preview */}
+      <section aria-labelledby="hero-h">
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end lg:gap-14">
+            <div>
+              <p className="am-eyebrow am-enter">Dependency graphs, with evidence</p>
+              <h1
+                id="hero-h"
+                className="am-enter-2 mt-4 max-w-4xl font-display text-[clamp(2.3rem,5.6vw,3.9rem)] font-medium leading-[1.04] tracking-[-0.02em]"
+              >
+                See the architecture behind your code.
+              </h1>
+              <p className="am-enter-3 mt-5 max-w-[40rem] text-[clamp(1.05rem,1.6vw,1.2rem)] leading-relaxed text-muted">
+                ARCHMAP reads your JavaScript and TypeScript, resolves every import the way
+                TypeScript does, and draws how modules depend on each other. Every edge points back
+                to the line that created it.
+              </p>
+              <div className="am-enter-3 mt-6 flex flex-wrap items-center gap-3">
+                <Link href="/demo" className="am-btn am-btn-primary min-h-12 px-5 text-[15px]">
+                  Explore the live demo <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+                <Link href="/import" className="am-btn min-h-12 px-5 text-[15px]">
+                  <GitBranch size={18} aria-hidden="true" /> Analyze a public repo
+                </Link>
+                <Link href="/docs/cli" className="am-btn am-btn-quiet min-h-12 px-4 text-[15px]">
+                  <Terminal size={18} aria-hidden="true" /> Run it locally
+                </Link>
+              </div>
+              <p className="am-enter-3 mt-4 text-sm text-muted">
+                No account. The demo runs on real analyzer output, nothing mocked.
+              </p>
+            </div>
+            {st && (
+              <StatementBlock
+                className="am-enter-3"
+                label="One edge, as the analyzer recorded it"
+                text={st.text}
+                location={st.location}
+                resolvesTo={st.targetPath}
+              />
+            )}
           </div>
-          <p className="am-enter-3 mt-4 text-sm text-muted">
-            No account. The demo runs on real analyzer output, nothing mocked.
-          </p>
-          <div className="am-fade mt-8 sm:mt-10">
+          <div className="am-fade mt-10">
             <HeroPreview data={data} />
           </div>
         </div>
@@ -219,7 +253,7 @@ export default async function Landing() {
             contradict. So three questions stay hard to answer from the code alone.
           </SectionHead>
         </Reveal>
-        <ul className="mt-12 grid gap-4 md:grid-cols-3">
+        <RuledList className="md:grid-cols-3">
           {[
             [
               "What depends on this?",
@@ -233,13 +267,12 @@ export default async function Landing() {
               "Which parts are tangled?",
               "A handful of files carry most of the coupling. Seeing them, with the evidence, turns a vague unease into a concrete refactor.",
             ],
-          ].map(([t, b], i) => (
-            <Reveal key={t} as="li" delay={i * 0.06} className="am-card p-6">
-              <h3 className="font-display text-lg font-semibold leading-snug">{t}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{b}</p>
-            </Reveal>
+          ].map(([t, b]) => (
+            <RuledItem key={t} title={t!} large>
+              {b}
+            </RuledItem>
           ))}
-        </ul>
+        </RuledList>
       </Section>
 
       {/* 5. How it works */}
@@ -254,25 +287,22 @@ export default async function Landing() {
             this page.
           </SectionHead>
         </Reveal>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <Reveal
-              key={s.title}
-              as="li"
-              delay={i * 0.06}
-              className="am-card flex flex-col bg-bg p-6"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[13px] font-semibold text-primary-strong">
+        <Reveal as="div" className="mt-10">
+          <ol className="border-t border-ink">
+            {STEPS.map((s, i) => (
+              <li
+                key={s.title}
+                className="grid gap-1 border-b border-line py-5 md:grid-cols-[3rem_14rem_minmax(0,1fr)] md:gap-6 md:py-6"
+              >
+                <span className="font-mono text-[13px] font-semibold tabular-nums text-primary-strong">
                   0{i + 1}
                 </span>
-                <div className="w-24">{s.art}</div>
-              </div>
-              <h3 className="mt-4 font-display text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{s.body}</p>
-            </Reveal>
-          ))}
-        </ol>
+                <h3 className="font-display text-xl font-medium leading-snug">{s.title}</h3>
+                <p className="max-w-[62ch] text-[15px] leading-relaxed text-muted">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </Section>
 
       {/* 6. Features */}
@@ -284,15 +314,13 @@ export default async function Landing() {
             title="A workspace for understanding, not a poster of boxes."
           />
         </Reveal>
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f, i) => (
-            <Reveal key={f.title} as="li" delay={(i % 3) * 0.05} className="am-card p-6">
-              <div className="mb-4 h-16 w-28">{f.art}</div>
-              <h3 className="font-display text-lg font-semibold leading-snug">{f.title}</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{f.body}</p>
-            </Reveal>
+        <RuledList className="sm:grid-cols-2 lg:grid-cols-3" rows>
+          {FEATURES.map((f) => (
+            <RuledItem key={f.title} title={f.title} rows>
+              {f.body}
+            </RuledItem>
           ))}
-        </ul>
+        </RuledList>
       </Section>
 
       {/* 7. Code to graph */}
@@ -345,7 +373,7 @@ export default async function Landing() {
         <Reveal className="mt-10">
           <CycleShowcase data={data} />
         </Reveal>
-        <ul className="mt-6 grid gap-4 md:grid-cols-3">
+        <RuledList className="md:grid-cols-3">
           {[
             [
               "Coupling hotspots",
@@ -360,12 +388,11 @@ export default async function Landing() {
               "Everything the analyzer could not handle is listed, with its line, never silently dropped.",
             ],
           ].map(([t, b]) => (
-            <li key={t} className="rounded-xl border border-line bg-bg p-5">
-              <h3 className="font-display text-[15px] font-semibold">{t}</h3>
-              <p className="mt-1 text-[14px] leading-relaxed text-muted">{b}</p>
-            </li>
+            <RuledItem key={t} title={t!}>
+              {b}
+            </RuledItem>
           ))}
-        </ul>
+        </RuledList>
       </Section>
 
       {/* 10. CLI */}
@@ -380,18 +407,14 @@ export default async function Landing() {
               The command-line tool is the complete product. It needs no account, makes no network
               requests and works on private code.
             </SectionHead>
-            <ul className="mt-6 space-y-2 text-[15px]">
+            <ul className="mt-6 border-t border-line text-[15px]">
               {[
                 "JSON graph or Markdown report",
                 "Byte-identical output with --reproducible",
                 "Exit codes you can script against",
                 "Needs Node.js 22.18 or newer",
               ].map((t) => (
-                <li key={t} className="flex gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="mt-2 size-1.5 flex-none rounded-full bg-primary-strong"
-                  />
+                <li key={t} className="border-b border-line py-2.5">
                   {t}
                 </li>
               ))}
@@ -400,7 +423,7 @@ export default async function Landing() {
               <Terminal size={16} aria-hidden="true" /> CLI reference
             </Link>
           </Reveal>
-          <Reveal delay={0.08}>
+          <Reveal>
             <CodeBlock label="CLI example">{`$ pnpm archmap analyze . -o graph.json --reproducible
 completed: 4 files, 4 edges, 1 runtime cycle(s),
   0 unresolved, 0 diagnostic(s) -> graph.json
@@ -425,7 +448,7 @@ $ pnpm archmap analyze . -f markdown
             Hosted import exists for convenience and is deliberately narrow.
           </SectionHead>
         </Reveal>
-        <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <RuledList className="sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["Local stays local", "The CLI never uploads, phones home or needs an account."],
             [
@@ -440,16 +463,12 @@ $ pnpm archmap analyze . -f markdown
               "No AI, no execution",
               "Source is never sent to an AI provider, and repository code is never run.",
             ],
-          ].map(([t, b], i) => (
-            <Reveal key={t} as="li" delay={i * 0.05} className="am-card flex flex-col bg-bg p-6">
-              <div className="mb-3 w-16">
-                <LockArt />
-              </div>
-              <h3 className="font-display text-base font-semibold">{t}</h3>
-              <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{b}</p>
-            </Reveal>
+          ].map(([t, b]) => (
+            <RuledItem key={t} title={t!}>
+              {b}
+            </RuledItem>
           ))}
-        </ul>
+        </RuledList>
         <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
           <Link
             href="/privacy"
@@ -479,7 +498,16 @@ $ pnpm archmap analyze . -f markdown
           </SectionHead>
         </Reveal>
         <Reveal className="mt-10">
-          <ProductDemo data={data} />
+          <div className="hidden md:block">
+            <ProductDemo data={data} />
+          </div>
+          <p className="md:hidden">
+            The three-panel workspace needs a wider screen than this one. The full demo opens the
+            same explorer, graph and inspector, arranged for a phone.
+          </p>
+          <Link href="/demo" className="am-btn am-btn-primary mt-4 md:hidden">
+            Open the full demo <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </Reveal>
         <p className="mt-4 text-[13px] text-muted">
           Demonstration data: ARCHMAP analyzing itself ({formatCount(data.facts.files)} files,
@@ -493,11 +521,11 @@ $ pnpm archmap analyze . -f markdown
           <Reveal>
             <SectionHead id="faq-h" eyebrow="Questions" title="Plain answers." />
           </Reveal>
-          <Reveal delay={0.06}>
-            <div className="divide-y divide-line rounded-2xl border border-line bg-bg">
+          <Reveal>
+            <div className="divide-y divide-line border-y border-ink">
               {FAQ.map((f) => (
-                <details key={f.q} className="group px-5">
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-[16px] font-semibold [&::-webkit-details-marker]:hidden">
+                <details key={f.q} className="group">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-[17px] font-medium [&::-webkit-details-marker]:hidden">
                     {f.q}
                     <span
                       aria-hidden="true"
@@ -506,7 +534,9 @@ $ pnpm archmap analyze . -f markdown
                       +
                     </span>
                   </summary>
-                  <p className="pb-5 pr-8 text-[15px] leading-relaxed text-muted">{f.a}</p>
+                  <p className="max-w-[62ch] pb-5 pr-8 text-[15px] leading-relaxed text-muted">
+                    {f.a}
+                  </p>
                 </details>
               ))}
             </div>
@@ -523,18 +553,18 @@ $ pnpm archmap analyze . -f markdown
 
       {/* 14. Final CTA */}
       <section aria-labelledby="cta-h">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-          <Reveal className="rounded-3xl border border-line bg-[linear-gradient(135deg,var(--color-primary-soft),var(--color-accent-soft))] px-6 py-14 text-center sm:px-12">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <Reveal className="border-t border-ink pt-8">
             <h2
               id="cta-h"
-              className="mx-auto max-w-2xl font-display text-[clamp(1.8rem,4vw,2.8rem)] font-semibold leading-[1.1] tracking-tight"
+              className="max-w-2xl font-display text-[clamp(1.8rem,4vw,2.8rem)] font-medium leading-[1.1] tracking-tight"
             >
               Look at your own architecture.
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-muted">
+            <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-muted">
               Start with the demo, then point ARCHMAP at a repository of your own.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/demo" className="am-btn am-btn-primary min-h-12 px-6 text-[15px]">
                 Explore the live demo <ArrowRight size={18} aria-hidden="true" />
               </Link>

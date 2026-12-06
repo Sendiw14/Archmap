@@ -33,7 +33,7 @@ export function Doc({
           ]
         }
       />
-      <h1 className="mt-4 font-display text-[clamp(1.9rem,4vw,2.6rem)] font-semibold leading-tight tracking-tight">
+      <h1 className="mt-4 font-display text-[clamp(1.9rem,4vw,2.6rem)] font-medium leading-tight tracking-tight">
         {title}
       </h1>
       <p className="mt-3 max-w-[62ch] text-[18px] leading-relaxed text-muted">{lead}</p>

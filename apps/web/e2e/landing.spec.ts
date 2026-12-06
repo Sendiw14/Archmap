@@ -46,7 +46,7 @@ test.describe("landing", () => {
     });
     const nodes = graph.getByRole("button");
     expect(await nodes.count()).toBeGreaterThan(5);
-    const status = page.locator("figcaption");
+    const status = page.locator("figcaption[role='status']");
     await nodes.nth(1).click();
     await expect(status).toContainText(/imports \d+ modules? and is imported by \d+ modules?/);
     await nodes.nth(1).press("Enter");
@@ -84,14 +84,9 @@ test.describe("landing", () => {
 
   test("scroll reveals never leave content hidden, and reduced motion skips them", async ({
     browser,
-    browserName,
   }) => {
-    // G-XB-01: after a fast scroll WebKit never reports the skipped sections as intersecting, so the JS
-    // reveal leaves them hidden until its 8 s failsafe. Phase 7 replaces the JS reveal (ADR-0009).
-    test.fixme(
-      browserName === "webkit",
-      "G-XB-01: skipped reveals stay hidden up to 8 s in WebKit",
-    );
+    // G-XB-01 closed in P7: the reveal is CSS scroll-driven, so a section skipped by a fast scroll is
+    // already complete. This runs in every engine, WebKit included.
     for (const reducedMotion of ["no-preference", "reduce"] as const) {
       const ctx = await browser.newContext({
         reducedMotion,
@@ -100,36 +95,80 @@ test.describe("landing", () => {
       const page = await ctx.newPage();
       await page.goto("/");
       if (reducedMotion === "reduce") {
-        // nothing is ever put in a hidden pose
-        const hidden = await page
-          .locator("main section h2")
-          .evaluateAll(
-            (els) =>
-              els.filter(
-                (e) => getComputedStyle(e.closest("li, div, section") ?? e).opacity === "0",
-              ).length,
-          );
-        expect(hidden).toBe(0);
+        // no animation is attached at all
+        const animated = await page.evaluate(
+          () =>
+            [...document.querySelectorAll(".am-reveal, .am-closing")].filter(
+              (e) => getComputedStyle(e).animationName !== "none",
+            ).length,
+        );
+        expect(animated).toBe(0);
       }
-      for (let y = 0; y < 12_000; y += 700) {
-        await page.mouse.wheel(0, 700);
-        await page.waitForTimeout(40);
-      }
-      await page.waitForTimeout(900);
+      // a fast jump to the bottom, then back up: nothing waits for a timer
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(600);
       const stuck = await page.evaluate(
         () =>
           [...document.querySelectorAll("main *")].filter((el) => {
             const s = getComputedStyle(el);
             return (
-              s.opacity === "0" &&
+              Number(s.opacity) < 0.99 &&
               (el as HTMLElement).offsetHeight > 20 &&
-              !el.closest("[aria-hidden='true']")
+              !el.closest("[aria-hidden='true']") &&
+              el.getBoundingClientRect().top < window.innerHeight
             );
           }).length,
       );
-      expect(stuck, `stuck invisible elements (${reducedMotion})`).toBe(0);
+      expect(stuck, `partly transparent elements in view (${reducedMotion})`).toBe(0);
+      // every element is at full opacity once its range has been passed
+      await page.evaluate(() => window.scrollTo(0, 0));
+      for (let y = 0; y < 12_000; y += 900) {
+        await page.mouse.wheel(0, 900);
+        await page.waitForTimeout(20);
+      }
+      await page.waitForTimeout(200);
+      const dim = await page.evaluate(
+        () =>
+          [...document.querySelectorAll("main .am-reveal")].filter(
+            (el) => getComputedStyle(el).opacity !== "1",
+          ).length,
+      );
+      expect(dim, `reveal elements not at full opacity after scrolling (${reducedMotion})`).toBe(0);
       await ctx.close();
     }
+  });
+
+  test("the reveal is CSS: no script, no hidden pose without support", async ({
+    page,
+    browserName,
+  }) => {
+    await page.goto("/");
+    const supported = await page.evaluate(() => CSS.supports("animation-timeline: view()"));
+    // all three engines support it (ADR-0009); where it were missing, elements would simply be visible
+    expect(supported, browserName).toBe(true);
+    const inlineHidden = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("main *")].filter(
+          (e) => (e as HTMLElement).style?.opacity === "0",
+        ).length,
+    );
+    expect(inlineHidden).toBe(0);
+  });
+
+  test("the hero shows one real statement with its location, and the cycle edges are sequenced", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const hero = page.locator("section[aria-labelledby='hero-h']");
+    const block = hero.locator("figure", { hasText: "One edge, as the analyzer recorded it" });
+    await expect(block.locator("pre code")).toContainText(/import|export|require/);
+    await expect(block.locator("figcaption")).toContainText(/\S+:\d+:\d+/);
+    const order = await page
+      .locator("#cycles-h")
+      .locator("xpath=ancestor::section")
+      .locator("path.am-closing")
+      .count();
+    expect(order).toBeGreaterThanOrEqual(3);
   });
 
   test("the code-to-graph story and exploration showcase respond", async ({ page }) => {

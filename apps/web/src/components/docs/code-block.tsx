@@ -14,7 +14,7 @@ export function CodeBlock({
 }) {
   const text = children.replace(/\n$/, "");
   return (
-    <div className="not-prose overflow-hidden rounded-xl border border-line bg-surface">
+    <div className="not-prose overflow-hidden border-y border-ink bg-surface">
       <div className="flex items-center justify-between gap-2 border-b border-line bg-bg px-3 py-1">
         <span className="text-[12px] font-medium text-muted">{label ?? "Code"}</span>
         <CopyButton

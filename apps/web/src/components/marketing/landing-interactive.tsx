@@ -285,6 +285,7 @@ export function CycleShowcase({ data }: { data: Pick<LandingData, "cycle" | "sto
             data={data.cycle}
             label="Graph of the circular sample with its runtime cycle highlighted"
             cycleId={data.story.cycleId}
+            closingOrder={data.story.edges.map((e) => e.drawnId)}
           />
         </div>
       </div>
