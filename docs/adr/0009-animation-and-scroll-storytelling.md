@@ -14,7 +14,8 @@ Evidence: `docs/redesign/spikes/animation.mjs`, `evidence/p4/animation.json`.
 | Cross-document view transitions                                                            | yes      | **no**  | yes    |
 | `@starting-style`, Web Animations, IntersectionObserver, `scrollend`, reduced-motion query | yes      | yes     | yes    |
 
-Frame cost of the hero contract (60 SVG groups, opacity 0 to 1, 28 ms stagger, 480 ms): Chromium 146 frames, p50 16.7 ms, p95 16.7 ms, max 16.8 ms, and unchanged at 4x CPU throttle (p95 16.8 ms). Firefox p50 9.1 ms, max 16.7 ms. **WebKit headless numbers are not usable** (49 frames in 2.4 s with one 1,594 ms gap, a headless scheduling artifact), so no WebKit frame-time claim is made.
+Frame cost of the hero contract (60 SVG groups, opacity 0 to 1, 28 ms stagger, 480 ms), two runs (the evidence file holds the second): Chromium 145 to 146 frames, p50 16.7 ms, p95 16.7 to 16.8 ms, max 16.8 ms, unchanged at 4x CPU throttle. Firefox p50 9.1 then 8.3 ms, max 16.7 then 9.2 ms.
+**WebKit headless varied between runs**: the first run recorded 49 frames in 2.4 s with one 1,594 ms gap; the second recorded 141 frames, p50 17 ms, p95 18 ms, max 78 ms. The first run's gap was not reproduced and is unexplained, so no WebKit frame-time claim is made beyond "plausible at 60 Hz in one of two runs".
 
 **Decision.**
 
@@ -25,4 +26,4 @@ Frame cost of the hero contract (60 SVG groups, opacity 0 to 1, 28 ms stagger, 4
 5. **View Transitions are not used** for navigation: page-to-page motion is rejected in motion.md (instant is correct for a tool), and Firefox lacks cross-document support.
 6. **No 3D, WebGL or shader effects.** No effect in this design carries meaning that SVG cannot (the hero graph is server-rendered SVG), so RDX-050 has nothing to satisfy. If one is proposed later it needs meaning, a static fallback, context-loss handling, offscreen pause and a reduced-motion still frame.
 
-**Limits.** Feature detection and a synthetic opacity test, not the real hero; scroll-driven behavior in real layouts (sticky pins, steps) is judged in Phase 7; Safari on real devices is untested. The WebKit gap above is unexplained.
+**Limits.** Feature detection and a synthetic opacity test, not the real hero; scroll-driven behavior in real layouts (sticky pins, steps) is judged in Phase 7; Safari on real devices is untested. The first WebKit run's gap is unexplained and was not reproduced.
