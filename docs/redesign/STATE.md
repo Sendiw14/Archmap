@@ -36,8 +36,8 @@ TypeScript analyzer line stays on 6; no analytics; `packages/ui` only with a sec
 
 ## Verified and unverified
 
-Verified here (executed, 2026-12-06): format, lint, typecheck, 214 unit and golden tests (7 skipped need infrastructure), web production build, 343 E2E tests passing
-across Chromium, Firefox and WebKit (115 on Chromium including 11 gallery tests; 2 `fixme`, see G-XB-01 and G-XB-02), 3 perf tests, lab metrics (unchanged by the
+Verified here (executed, 2026-12-06, end of P6): format, lint, typecheck, 219 unit and golden tests (7 skipped need infrastructure), web production build, 351 E2E tests passing
+across Chromium, Firefox and WebKit plus one recurring Firefox axe load flake that passes alone (see p6 report; 2 `fixme`, see G-XB-01 and G-XB-02), 3 perf tests, lab metrics (unchanged by the
 palette and font change), per-route JavaScript size, 196 screenshots (baseline), `pnpm audit` (baseline), license list (baseline), gallery absent from a normal build.
 
 Unverified: everything that needs Docker (integration tests, drills, web image), real GitHub import, screen reader,
