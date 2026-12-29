@@ -111,7 +111,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @archmap/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @archmap/web exec playwright install --with-deps
       # Playwright builds and starts the web app and the offline memory API itself.
       - run: pnpm --filter @archmap/web test:e2e
         env: { CI: "true" }
